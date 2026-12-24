@@ -191,7 +191,7 @@
   }
   .confirm.show { display: flex; }
   .confirm .panel { max-width: 400px; }
-  .confirm .warn { text-align: center; margin-bottom: 16px; }
+  .confirm h2 { margin-bottom: 16px; }
   .danger.wrong input { animation: shake .4s linear; border-color: #f87171; }
   body.no-snow .snow { display: none; }
 
@@ -317,7 +317,6 @@
 <div class="confirm" id="confirm">
   <div class="panel" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
     <h2 id="confirmTitle">Alles zurücksetzen?</h2>
-    <p class="warn">Alle 100 Bäume werden wieder grau und die Spielerbäume neu verteilt.</p>
     <div class="danger" id="danger">
       <label for="answer">Wie viele Nepomuks gibt es?</label>
       <input id="answer" type="text" inputmode="numeric" autocomplete="off" placeholder="Antwort">
