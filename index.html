@@ -281,7 +281,7 @@
   .landscape .deco img { display: block; height: 100%; width: auto; }
 
   /* ---------- Weihnachtsmann ---------- */
-  .santa { position: fixed; left: 0; z-index: 4; width: clamp(150px, 22vw, 230px); cursor: pointer; display: none; }
+  .santa { position: absolute; left: 0; z-index: 4; width: clamp(150px, 22vw, 230px); cursor: pointer; display: none; }
   .santa.fly { display: block; animation: flyby var(--dur, 11s) linear forwards; }
   .santa img { width: 100%; height: auto; display: block; animation: bob 1.4s ease-in-out infinite; pointer-events: none; }
   @keyframes flyby { from { transform: translateX(-110%) } to { transform: translateX(100vw) } }
@@ -808,7 +808,8 @@ if (firebaseConfig.apiKey) {
   const santa = document.getElementById('santa');
   function flyBy() {
     if (document.hidden) return schedule();
-    santa.style.top = (6 + Math.random() * 30) + 'vh';
+    // Höhe im gerade sichtbaren Bereich wählen, danach scrollt er mit der Seite
+    santa.style.top = (scrollY + innerHeight * (.08 + Math.random() * .4)) + 'px';
     santa.style.setProperty('--dur', (9 + Math.random() * 5) + 's');
     santa.classList.remove('fly'); void santa.offsetWidth; santa.classList.add('fly');
   }
