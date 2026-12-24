@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Baumsuche">
+<meta name="theme-color" content="#0f2a1d">
+<title>🎄 Weihnachtsbaum-Suche</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<style>
+  :root {
+    --bg1: #0f2a1d; --bg2: #1d4630;
+    --gold: #f6c453; --red: #d7263d; --text: #fdf6e3;
+    --grey: #6b7280; --grey-dark: #4b5563;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background: radial-gradient(ellipse at top, var(--bg2), var(--bg1) 70%) fixed;
+    padding: env(safe-area-inset-top) 12px calc(24px + env(safe-area-inset-bottom));
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    overflow-x: hidden;
+  }
+  header { text-align: center; padding: 18px 0 8px; position: relative; z-index: 2; }
+  h1 { margin: 0; font-size: clamp(1.5rem, 5vw, 2.3rem); letter-spacing: .5px; }
+  h1 span { color: var(--gold); }
+  .count { font-size: 1.15rem; margin: 10px 0 8px; font-variant-numeric: tabular-nums; }
+  .count b { color: var(--gold); font-size: 1.5rem; }
+  .bar {
+    height: 14px; max-width: 520px; margin: 0 auto; border-radius: 99px;
+    background: rgba(255,255,255,.12); overflow: hidden;
+  }
+  .bar > div {
+    height: 100%; width: 0; border-radius: 99px;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    transition: width .6s cubic-bezier(.2,.9,.3,1.2);
+  }
+  .status { font-size: .8rem; opacity: .65; margin-top: 8px; min-height: 1em; }
+  .hint { font-size: .8rem; opacity: .55; margin-top: 2px; }
+
+  main {
+    display: grid; gap: 8px; max-width: 900px; margin: 14px auto 0;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    position: relative; z-index: 2;
+  }
+  .tree {
+    position: relative; aspect-ratio: 1 / 1.15; border: 0; padding: 0;
+    background: rgba(255,255,255,.04); border-radius: 12px; cursor: pointer;
+    transition: transform .15s, background .3s;
+    touch-action: manipulation;
+  }
+  .tree:active { transform: scale(.93); }
+  .tree svg { width: 100%; height: 100%; display: block; }
+  .tree .leaf { fill: var(--grey); transition: fill .5s; }
+  .tree .leaf2 { fill: var(--grey-dark); transition: fill .5s; }
+  .tree .trunk { fill: #3f3f46; transition: fill .5s; }
+  .tree .orn, .tree .star { opacity: 0; transition: opacity .5s; }
+  .tree .num {
+    font-weight: 800; font-size: 21px; fill: #e5e7eb; paint-order: stroke;
+    stroke: rgba(0,0,0,.45); stroke-width: 3px; transition: fill .4s;
+  }
+  .tree.found { background: rgba(246,196,83,.12); }
+  .tree.found .leaf { fill: #22a05a; }
+  .tree.found .leaf2 { fill: #157a42; }
+  .tree.found .trunk { fill: #8b5a2b; }
+  .tree.found .orn, .tree.found .star { opacity: 1; }
+  .tree.found .num { fill: #fff; }
+  .tree.pop { animation: pop .6s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pop { 0%{transform:scale(.7) rotate(-8deg)} 60%{transform:scale(1.18) rotate(4deg)} 100%{transform:scale(1)} }
+  .tree.found .star { animation: twinkle 2.4s ease-in-out infinite; transform-origin: 50px 12px; }
+  @keyframes twinkle { 0%,100%{transform:scale(1)} 50%{transform:scale(1.25)} }
+  .tree.pressing { animation: shake .5s linear; }
+  @keyframes shake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-4deg)} 75%{transform:rotate(4deg)} }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(120px); z-index: 10;
+    background: rgba(0,0,0,.8); padding: 10px 18px; border-radius: 99px;
+    font-size: .95rem; transition: transform .3s; pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  .flake { position: absolute; top: -10px; color: #fff; opacity: .7; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(105vh) translateX(30px); } }
+
+  .celebrate {
+    position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.55); text-align: center; padding: 20px;
+  }
+  .celebrate.show { display: flex; }
+  .celebrate .card {
+    background: linear-gradient(160deg, #7a1020, var(--red)); border: 3px solid var(--gold);
+    border-radius: 20px; padding: 28px 24px; max-width: 360px; animation: pop .7s;
+  }
+  .celebrate h2 { margin: 0 0 8px; font-size: 1.8rem; }
+  .celebrate button {
+    margin-top: 14px; border: 0; border-radius: 99px; padding: 10px 22px;
+    background: var(--gold); color: #3b2a00; font-weight: 700; font-size: 1rem;
+  }
+  canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 21; }
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<header>
+  <h1>🎄 Weihnachtsbaum-<span>Suche</span></h1>
+  <div class="count"><b id="found">0</b> / 100 gefunden</div>
+  <div class="bar"><div id="bar"></div></div>
+  <div class="status" id="status">Verbinde …</div>
+  <div class="hint">Antippen = gefunden · lange drücken = rückgängig</div>
+</header>
+<main id="grid"></main>
+<div class="toast" id="toast"></div>
+<div class="celebrate" id="celebrate">
+  <div class="card">
+    <h2>🎉 Alle 100! 🎉</h2>
+    <div>Ihr habt jeden einzelnen Baum gefunden.<br>Frohe Weihnachten! 🎅</div>
+    <button id="closeCelebrate">Juhu!</button>
+  </div>
+</div>
+<canvas id="confetti"></canvas>
+
+<script type="module">
+// ─────────────────────────────────────────────────────────────
+//  FIREBASE-KONFIGURATION – hier deine Werte aus der Firebase-Konsole einfügen.
+//  Solange apiKey leer ist, speichert die Seite nur lokal im Browser (zum Testen).
+// ─────────────────────────────────────────────────────────────
+const firebaseConfig = {
+  apiKey: "AIzaSyDtpcCaGczcMgS-5UkvG77wToscEPGJjng",
+  authDomain: "baumsuche-ed41f.firebaseapp.com",
+  databaseURL: "https://baumsuche-ed41f-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "baumsuche-ed41f",
+  appId: "1:945804175221:web:b46c8244142e8a45dd953c"
+};
+
+const TOTAL = 100;
+const found = new Set();
+let firstLoad = true;
+
+// ---------- UI aufbauen ----------
+const grid = document.getElementById('grid');
+const treeSVG = n => `
+<svg viewBox="0 0 100 115" aria-hidden="true">
+  <polygon class="star" points="50,2 53,10 62,10 55,15 58,23 50,18 42,23 45,15 38,10 47,10" fill="#f6c453"/>
+  <polygon class="leaf2" points="50,14 78,50 22,50"/>
+  <polygon class="leaf"  points="50,28 86,74 14,74"/>
+  <polygon class="leaf2" points="50,46 94,98 6,98"/>
+  <rect class="trunk" x="42" y="98" width="16" height="14" rx="2"/>
+  <g class="orn">
+    <circle cx="36" cy="46" r="4" fill="#d7263d"/><circle cx="62" cy="40" r="3.5" fill="#f6c453"/>
+    <circle cx="28" cy="70" r="4" fill="#f6c453"/><circle cx="70" cy="66" r="4" fill="#3b82f6"/>
+    <circle cx="20" cy="94" r="4" fill="#d7263d"/><circle cx="80" cy="92" r="4" fill="#f6c453"/>
+    <circle cx="56" cy="86" r="3.5" fill="#e879f9"/>
+  </g>
+  <text class="num" x="50" y="78" text-anchor="middle">${n}</text>
+</svg>`;
+
+const buttons = [];
+for (let n = 1; n <= TOTAL; n++) {
+  const b = document.createElement('button');
+  b.className = 'tree';
+  b.setAttribute('aria-label', `Baum ${n}`);
+  b.innerHTML = treeSVG(n);
+  attachPress(b, n);
+  grid.appendChild(b);
+  buttons[n] = b;
+}
+
+function render(changed) {
+  for (let n = 1; n <= TOTAL; n++) {
+    const isFound = found.has(n);
+    const b = buttons[n];
+    if (b.classList.contains('found') !== isFound) {
+      b.classList.toggle('found', isFound);
+      if (isFound && !firstLoad) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+    }
+  }
+  document.getElementById('found').textContent = found.size;
+  document.getElementById('bar').style.width = (found.size / TOTAL * 100) + '%';
+}
+
+// ---------- Antippen / lange drücken ----------
+function attachPress(el, n) {
+  let timer = null, longDone = false;
+  const start = e => {
+    longDone = false;
+    if (found.has(n)) {
+      el.classList.add('pressing');
+      timer = setTimeout(() => { longDone = true; el.classList.remove('pressing'); unmark(n); }, 600);
+    }
+  };
+  const cancel = () => { clearTimeout(timer); timer = null; el.classList.remove('pressing'); };
+  el.addEventListener('pointerdown', start);
+  el.addEventListener('pointerup', cancel);
+  el.addEventListener('pointerleave', cancel);
+  el.addEventListener('pointercancel', cancel);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.addEventListener('click', () => {
+    if (longDone) return;
+    if (!found.has(n)) mark(n);
+    else toast(`Baum ${n} ist schon gefunden 🎄`);
+  });
+}
+
+function mark(n) {
+  found.add(n);             // sofort anzeigen, nicht auf Server warten
+  render();
+  chime(found.size === TOTAL);
+  if (navigator.vibrate) navigator.vibrate(30);
+  toast(`Baum ${n} gefunden! 🎉`);
+  store.set(n, true);
+  if (found.size === TOTAL) celebrate();
+}
+function unmark(n) {
+  found.delete(n);
+  render();
+  plop();
+  if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
+  toast(`Baum ${n} wieder versteckt`);
+  store.set(n, false);
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ---------- Sound (per Web Audio erzeugt, keine Dateien nötig) ----------
+let ac;
+function audio() { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; }
+function bell(freq, when, dur = 1.2, vol = .25) {
+  const a = audio(), t = a.currentTime + when;
+  [1, 2.76, 5.4].forEach((h, i) => {           // Glocken-Obertöne
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = 'sine'; o.frequency.value = freq * h;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol / (i + 1), t + .01);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur / (i + 1));
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur);
+  });
+}
+function chime(big) {
+  try {
+    const notes = big ? [784, 988, 1175, 1568, 1175, 1568] : [1047, 1319, 1568];
+    notes.forEach((f, i) => bell(f, i * (big ? .14 : .09)));
+  } catch {}
+}
+function plop() { try { bell(440, 0, .4, .15); } catch {} }
+
+// ---------- Schnee ----------
+const snow = document.getElementById('snow');
+for (let i = 0; i < 40; i++) {
+  const f = document.createElement('div');
+  f.className = 'flake'; f.textContent = Math.random() < .5 ? '❄' : '•';
+  f.style.left = Math.random() * 100 + 'vw';
+  f.style.fontSize = (6 + Math.random() * 12) + 'px';
+  f.style.animationDuration = (8 + Math.random() * 12) + 's';
+  f.style.animationDelay = (-Math.random() * 20) + 's';
+  snow.appendChild(f);
+}
+
+// ---------- Feier bei 100/100 ----------
+function celebrate() {
+  document.getElementById('celebrate').classList.add('show');
+  confetti();
+}
+document.getElementById('closeCelebrate').onclick = () =>
+  document.getElementById('celebrate').classList.remove('show');
+
+function confetti() {
+  const c = document.getElementById('confetti'), ctx = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight;
+  const colors = ['#d7263d', '#f6c453', '#22a05a', '#3b82f6', '#fff', '#e879f9'];
+  const parts = Array.from({ length: 180 }, () => ({
+    x: Math.random() * c.width, y: -20 - Math.random() * c.height,
+    w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
+    vy: 2 + Math.random() * 3, vx: -1 + Math.random() * 2,
+    r: Math.random() * 6, vr: -.2 + Math.random() * .4,
+    col: colors[Math.floor(Math.random() * colors.length)]
+  }));
+  const end = performance.now() + 6000;
+  (function frame(now) {
+    ctx.clearRect(0, 0, c.width, c.height);
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      if (p.y > c.height && now < end) { p.y = -20; p.x = Math.random() * c.width; }
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.col; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    }
+    if (now < end + 3000) requestAnimationFrame(frame); else ctx.clearRect(0, 0, c.width, c.height);
+  })(performance.now());
+}
+
+// ---------- Speicher: Firebase (live) oder lokal ----------
+const statusEl = document.getElementById('status');
+let store;
+
+function applyRemote(obj) {
+  const before = found.size;
+  found.clear();
+  for (const k in (obj || {})) if (obj[k]) found.add(Number(k));
+  render();
+  if (!firstLoad && found.size === TOTAL && before < TOTAL) { chime(true); celebrate(); }
+  firstLoad = false;
+}
+
+if (firebaseConfig.apiKey) {
+  try {
+    const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+    const { getDatabase, ref, onValue, set, remove } =
+      await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js');
+    const db = getDatabase(initializeApp(firebaseConfig));
+    store = { set: (n, v) => (v ? set(ref(db, `trees/${n}`), true) : remove(ref(db, `trees/${n}`)))
+                              .catch(err => { console.error(err); toast('⚠️ Speichern fehlgeschlagen'); }) };
+    onValue(ref(db, 'trees'), snap => applyRemote(snap.val()),
+            err => { console.error(err); statusEl.textContent = '⚠️ Keine Verbindung zur Datenbank'; });
+    onValue(ref(db, '.info/connected'), s =>
+      statusEl.textContent = s.val() ? '🟢 Live – alle sehen denselben Stand' : '🟡 Offline – wird synchronisiert, sobald wieder Netz da ist');
+  } catch (err) {
+    console.error(err);
+    statusEl.textContent = '⚠️ Firebase konnte nicht geladen werden';
+  }
+} else {
+  const KEY = 'baumsuche';
+  store = { set: () => localStorage.setItem(KEY, JSON.stringify([...found])) };
+  JSON.parse(localStorage.getItem(KEY) || '[]').forEach(n => found.add(n));
+  render(); firstLoad = false;
+  statusEl.textContent = '🧪 Testmodus – nur auf diesem Gerät gespeichert (Firebase noch nicht eingerichtet)';
+}
+</script>
+</body>
+</html>
