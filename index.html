@@ -130,6 +130,54 @@
     margin-top: 14px; border: 0; border-radius: 99px; padding: 10px 22px;
     background: var(--gold); color: #3b2a00; font-weight: 700; font-size: 1rem;
   }
+  /* Einstellungen */
+  .gear {
+    position: fixed; top: calc(10px + env(safe-area-inset-top)); right: 12px; z-index: 5;
+    width: 40px; height: 40px; border: 0; border-radius: 50%; padding: 8px;
+    background: transparent; color: var(--cream); opacity: .35; cursor: pointer;
+    transition: opacity .2s, transform .4s;
+  }
+  .gear:hover, .gear:focus-visible { opacity: .8; transform: rotate(60deg); }
+  .gear svg { width: 100%; height: 100%; display: block; }
+  .settings {
+    position: fixed; inset: 0; z-index: 30; display: none; align-items: flex-start; justify-content: center;
+    background: rgba(0,0,0,.6); padding: calc(20px + env(safe-area-inset-top)) 12px 20px; overflow-y: auto;
+  }
+  .settings.show { display: flex; }
+  .panel {
+    position: relative; width: 100%; max-width: 560px; border-radius: 18px; padding: 20px 18px 22px;
+    background: linear-gradient(170deg, #1f4a33, #12301f); border: 1px solid rgba(243,233,210,.18);
+    box-shadow: 0 20px 60px rgba(0,0,0,.5); font-family: var(--serif); color: var(--cream);
+  }
+  .panel h2 { margin: 0 0 4px; font-weight: 500; font-size: 1.9rem; text-align: center; }
+  .panel h3 { margin: 22px 0 4px; font-weight: 600; font-size: 1.3rem; }
+  .panel p { margin: 0 0 10px; opacity: .7; font-style: italic; }
+  .panel .close {
+    position: absolute; top: 10px; right: 12px; border: 0; background: none; color: var(--cream);
+    font-size: 1.8rem; line-height: 1; opacity: .6; cursor: pointer;
+  }
+  .picker { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); }
+  .picker button {
+    aspect-ratio: 1 / 1.15; padding: 2px; border: 2px solid transparent; border-radius: 10px;
+    background: rgba(255,255,255,.05); cursor: pointer;
+  }
+  .picker button img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+  .picker button.mine { border-color: var(--gold); background: rgba(246,196,83,.18); box-shadow: 0 0 12px rgba(246,196,83,.4); }
+  .picker button:disabled { opacity: .2; filter: grayscale(1); cursor: not-allowed; }
+  .switch { display: flex; align-items: center; gap: 10px; font-size: 1.15rem; cursor: pointer; }
+  .switch input { width: 22px; height: 22px; accent-color: var(--gold); }
+  .danger label { display: block; margin-bottom: 6px; font-size: 1.1rem; }
+  .danger input {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(243,233,210,.3);
+    background: rgba(0,0,0,.25); color: var(--cream); font: inherit; font-size: 1.1rem;
+  }
+  .danger button {
+    margin-top: 10px; width: 100%; padding: 11px; border: 0; border-radius: 10px; cursor: pointer;
+    background: #a3162b; color: #fff; font: inherit; font-size: 1.15rem; font-weight: 600;
+  }
+  .danger .msg { min-height: 1.3em; margin-top: 6px; font-style: italic; color: #fca5a5; }
+  .danger.wrong input { animation: shake .4s linear; border-color: #f87171; }
+  body.no-snow .snow { display: none; }
   canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 21; }
 </style>
 </head>
@@ -168,6 +216,34 @@
     <h2>🎉 Alle 100! 🎉</h2>
     <div>Ihr habt jeden einzelnen Baum gefunden.<br>Frohe Weihnachten! 🎅</div>
     <button id="closeCelebrate">Juhu!</button>
+  </div>
+</div>
+<button class="gear" id="gear" aria-label="Einstellungen">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+  </svg>
+</button>
+<div class="settings" id="settings">
+  <div class="panel" role="dialog" aria-modal="true" aria-label="Einstellungen">
+    <button class="close" id="closeSettings" aria-label="Schließen">×</button>
+    <h2>Einstellungen</h2>
+
+    <h3>Dein Baum</h3>
+    <p>So sehen die Bäume aus, die du findest.</p>
+    <div class="picker" id="picker"></div>
+
+    <h3>Schnee</h3>
+    <label class="switch"><input type="checkbox" id="snowToggle" checked> Schneefall anzeigen</label>
+
+    <h3>Alles zurücksetzen</h3>
+    <p>Macht alle 100 Bäume wieder grau und verteilt die Spielerbäume neu.</p>
+    <div class="danger" id="danger">
+      <label for="answer">Wie viele Nepomuks gibt es?</label>
+      <input id="answer" type="text" inputmode="numeric" autocomplete="off" placeholder="Antwort">
+      <button id="resetBtn">Alles zurücksetzen</button>
+      <div class="msg" id="resetMsg"></div>
+    </div>
   </div>
 </div>
 <canvas id="confetti"></canvas>
@@ -314,6 +390,14 @@ function chime(big) {
 function plop() { try { bell(440, 0, .4, .15); } catch {} }
 
 // ---------- Schnee ----------
+const SNOW_KEY = 'baumsuche-schnee';
+const snowToggle = document.getElementById('snowToggle');
+snowToggle.checked = localStorage.getItem(SNOW_KEY) !== 'aus';
+document.body.classList.toggle('no-snow', !snowToggle.checked);
+snowToggle.onchange = () => {
+  localStorage.setItem(SNOW_KEY, snowToggle.checked ? 'an' : 'aus');
+  document.body.classList.toggle('no-snow', !snowToggle.checked);
+};
 const snow = document.getElementById('snow');
 for (let i = 0; i < 40; i++) {
   const f = document.createElement('div');
@@ -361,6 +445,62 @@ function confetti() {
 const statusEl = document.getElementById('status');
 let store;
 
+// Wählt für mich einen freien Baum: erst die Favoriten, dann zufällig.
+function pickDesign() {
+  const used = new Set(Object.entries(players).filter(([id]) => id !== me).map(([, d]) => d));
+  const fav = FAVORITES.find(d => !used.has(d));
+  let free = DESIGNS.filter(d => !used.has(d));
+  if (!free.length) free = DESIGNS;
+  return fav ?? free[Math.floor(Math.random() * free.length)];
+}
+
+// ---------- Einstellungen ----------
+const settings = document.getElementById('settings');
+const picker = document.getElementById('picker');
+function renderPicker() {
+  const takenByOthers = new Set(Object.entries(players).filter(([id]) => id !== me).map(([, d]) => d));
+  picker.innerHTML = '';
+  for (const d of DESIGNS) {
+    const b = document.createElement('button');
+    b.innerHTML = `<img src="${artSrc(d)}" alt="Baum ${d}">`;
+    if (players[me] === d) b.className = 'mine';
+    else if (takenByOthers.has(d)) b.disabled = true;
+    b.onclick = () => {
+      if (players[me] === d) return;
+      players[me] = d;
+      store.setDesign(d);
+      render(); renderPicker(); chime(false);
+      toast('Dein neuer Baum 🎄');
+    };
+    picker.appendChild(b);
+  }
+}
+document.getElementById('gear').onclick = () => { renderPicker(); settings.classList.add('show'); };
+const closeSettings = () => settings.classList.remove('show');
+document.getElementById('closeSettings').onclick = closeSettings;
+settings.addEventListener('click', e => { if (e.target === settings) closeSettings(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSettings(); });
+
+const answer = document.getElementById('answer');
+const danger = document.getElementById('danger');
+const resetMsg = document.getElementById('resetMsg');
+document.getElementById('resetBtn').onclick = async () => {
+  const a = answer.value.trim().toLowerCase();
+  if (!['5', 'fünf', 'fuenf'].includes(a)) {
+    danger.classList.remove('wrong'); void danger.offsetWidth; danger.classList.add('wrong');
+    resetMsg.style.color = ''; resetMsg.textContent = a ? 'Leider falsch.' : 'Bitte die Frage beantworten.';
+    return;
+  }
+  try {
+    await store.resetAll();
+    answer.value = ''; resetMsg.style.color = 'var(--cream)'; resetMsg.textContent = 'Alles zurückgesetzt.';
+    plop(); toast('Neues Spiel! 🎄');
+    setTimeout(() => { resetMsg.textContent = ''; closeSettings(); }, 1200);
+  } catch (err) {
+    console.error(err); resetMsg.style.color = ''; resetMsg.textContent = 'Zurücksetzen fehlgeschlagen.';
+  }
+};
+
 function applyRemote(obj) {
   const before = found.size;
   found.clear();
@@ -373,25 +513,29 @@ function applyRemote(obj) {
 if (firebaseConfig.apiKey) {
   try {
     const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
-    const { getDatabase, ref, onValue, set, remove } =
+    const { getDatabase, ref, onValue, set, remove, update } =
       await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js');
     const db = getDatabase(initializeApp(firebaseConfig));
-    store = { set: (n, v) => (v ? set(ref(db, `trees/${n}`), v) : remove(ref(db, `trees/${n}`)))
-                              .catch(err => { console.error(err); toast('⚠️ Speichern fehlgeschlagen'); }) };
+    const fail = err => { console.error(err); toast('⚠️ Speichern fehlgeschlagen'); };
+    store = {
+      set: (n, v) => (v ? set(ref(db, `trees/${n}`), v) : remove(ref(db, `trees/${n}`))).catch(fail),
+      setDesign: d => set(ref(db, `players/${me}`), d).catch(fail),
+      resetAll: () => update(ref(db), { trees: null, players: null })
+    };
     // Spieler & ihre Baumdesigns. Neue Spieler bekommen zufällig ein noch freies Design.
-    let assigned = false;
+    // Nach einem Zurücksetzen fehlt man in der Liste und bekommt automatisch einen neuen Baum.
     onValue(ref(db, 'players'), snap => {
-      Object.assign(players, snap.val() || {});
-      if (!players[me] && !assigned) {
-        assigned = true;
-        const used = new Set(Object.values(players));
-        const fav = FAVORITES.find(d => !used.has(d));
-        let free = DESIGNS.filter(d => !used.has(d));
-        if (!free.length) free = DESIGNS;
-        players[me] = fav ?? free[Math.floor(Math.random() * free.length)];
+      const val = snap.val() || {};
+      for (const id in players) delete players[id];
+      Object.assign(players, val);
+      // Doppelt vergeben (z. B. mehrere Geräte gleichzeitig nach einem Reset)? Die kleinere ID behält den Baum.
+      const clash = Object.entries(val).some(([id, d]) => id < me && d === val[me]);
+      if (!val[me] || clash) {
+        players[me] = pickDesign();
         set(ref(db, `players/${me}`), players[me]).catch(console.error);
       }
       render();
+      if (settings.classList.contains('show')) renderPicker();
     });
     onValue(ref(db, 'trees'), snap => applyRemote(snap.val()),
             err => { console.error(err); statusEl.textContent = 'Keine Verbindung zur Datenbank'; });
@@ -403,8 +547,14 @@ if (firebaseConfig.apiKey) {
   }
 } else {
   const KEY = 'baumsuche';
-  players[me] = FAVORITES[0];
-  store = { set: () => localStorage.setItem(KEY, JSON.stringify([...found])) };
+  const DKEY = 'baumsuche-design';
+  players[me] = Number(localStorage.getItem(DKEY)) || FAVORITES[0];
+  const save = () => localStorage.setItem(KEY, JSON.stringify([...found]));
+  store = {
+    set: save,
+    setDesign: d => localStorage.setItem(DKEY, d),
+    resetAll: async () => { found.clear(); save(); localStorage.removeItem(DKEY); players[me] = FAVORITES[0]; render(); }
+  };
   const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
   saved.forEach(e => Array.isArray(e) ? found.set(e[0], e[1]) : found.set(e, true));
   render(); firstLoad = false;
