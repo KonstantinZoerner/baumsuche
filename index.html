@@ -133,7 +133,7 @@
   }
   /* Einstellungen */
   .gear {
-    position: absolute; top: calc(10px + env(safe-area-inset-top)); right: 12px; z-index: 5;
+    position: fixed; top: calc(10px + env(safe-area-inset-top)); right: 12px; z-index: 5;
     width: 40px; height: 40px; border: 0; border-radius: 50%; padding: 8px;
     background: transparent; color: var(--cream); opacity: .35; cursor: pointer;
     transition: opacity .2s, transform .4s;
@@ -220,27 +220,36 @@
   .themes button span { display: block; height: 42px; margin-bottom: 6px; }
   .themes button.on { border-color: var(--gold); box-shadow: 0 0 12px rgba(246,196,83,.35); }
 
+  /* ---------- Schneelandschaft ---------- */
+  :root { --snow-a: #c9d8e6; --snow-b: #e3ecf4; --snow-c: #f7fafd; --snow-shade: #d5e2ee; }
+  body[data-theme="nacht"]     { --snow-a: #7d8fb8; --snow-b: #a4b4d6; --snow-c: #c9d4ec; --snow-shade: #b2c0e0; }
+  body[data-theme="kamin"]     { --snow-a: #e6d2c5; --snow-b: #f3e6dc; --snow-c: #fdf7f1; --snow-shade: #efe0d4; }
+  body[data-theme="nordlicht"] { --snow-a: #8fb8c4; --snow-b: #b5d6dc; --snow-c: #dceff0; --snow-shade: #c4e2e4; }
+  body { padding-bottom: 0 !important; }
+  .landscape {
+    position: relative; z-index: 2; margin: 40px -12px 0; height: clamp(170px, 26vw, 260px);
+    overflow: hidden; pointer-events: none;
+  }
+  .landscape > svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; display: block; }
+  .landscape .ground {
+    position: absolute; left: 0; right: 0; bottom: 0; height: calc(18% + env(safe-area-inset-bottom));
+    background: var(--snow-c);
+  }
+  .landscape .deco { position: absolute; bottom: 12%; transform: translateX(-50%); pointer-events: auto; }
+  .landscape .deco img { display: block; height: 100%; width: auto; }
+
   /* ---------- Weihnachtsmann ---------- */
-  .santa { position: fixed; left: 0; z-index: 4; width: 170px; height: 60px; cursor: pointer; display: none; }
+  .santa { position: fixed; left: 0; z-index: 4; width: clamp(150px, 22vw, 230px); cursor: pointer; display: none; }
   .santa.fly { display: block; animation: flyby var(--dur, 11s) linear forwards; }
-  .santa svg { width: 100%; height: 100%; display: block; animation: bob 1.2s ease-in-out infinite; }
-  @keyframes flyby { from { transform: translateX(-200px) } to { transform: translateX(calc(100vw + 40px)) } }
+  .santa img { width: 100%; height: auto; display: block; animation: bob 1.4s ease-in-out infinite; pointer-events: none; }
+  @keyframes flyby { from { transform: translateX(-110%) } to { transform: translateX(100vw) } }
   @keyframes bob { 0%,100% { transform: translateY(0) rotate(-2deg) } 50% { transform: translateY(-8px) rotate(1deg) } }
   .burst { position: fixed; z-index: 40; pointer-events: none; color: var(--gold); font-size: 18px; animation: burst 1.2s ease-out forwards; }
   @keyframes burst { from { transform: translate(-50%,-50%) scale(.6); opacity: 1 } to { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.1); opacity: 0 } }
   .hoho { position: fixed; z-index: 40; pointer-events: none; font-family: var(--serif); font-size: 1.6rem; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.6); animation: hoho 1.8s ease-out forwards; }
   @keyframes hoho { from { transform: translate(-50%, 0); opacity: 1 } to { transform: translate(-50%, -60px); opacity: 0 } }
 
-  /* ---------- Schneeball ---------- */
-  .snowball { position: fixed; z-index: 45; pointer-events: none; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fff, #dfe7ef 70%, #b9c6d3); box-shadow: 0 4px 10px rgba(0,0,0,.3); }
-  .splat { position: fixed; z-index: 45; pointer-events: none; width: 90px; height: 90px; margin: -45px 0 0 -45px; animation: splat 1.8s ease-out forwards; }
-  @keyframes splat { 0% { transform: scale(.3) } 12% { transform: scale(1.05) } 20% { transform: scale(1) } 70% { opacity: .95 } 100% { opacity: 0; transform: scale(1) translateY(14px) } }
 
-  /* ---------- Schneesturm ---------- */
-  .storm { position: fixed; inset: 0; z-index: 44; pointer-events: none; overflow: hidden; }
-  .storm i { position: absolute; top: -20px; border-radius: 50%; background: #fff; animation: storm linear forwards; }
-  @keyframes storm { to { transform: translate(var(--dx), 110vh); } }
   canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 21; }
 </style>
 </head>
@@ -251,30 +260,7 @@
   <div class="fire"></div><div class="embers" id="embers"></div>
 </div>
 <div class="snow" id="snow"></div>
-<div class="santa" id="santa" aria-hidden="true">
-  <svg viewBox="0 0 170 60">
-    <g stroke="#6b3f1d" stroke-width="2" stroke-linecap="round" fill="none">
-      <!-- Geweihe -->
-      <path d="M150 14 l-3 -8 M150 14 l4 -7 M147 9 l-4 -2 M128 18 l-3 -8 M128 18 l4 -7 M125 13 l-4 -2"/>
-      <!-- Beine -->
-      <path d="M138 34 l-4 10 M146 34 l3 10 M116 38 l-4 10 M124 38 l3 10"/>
-    </g>
-    <!-- Rentiere -->
-    <ellipse cx="142" cy="30" rx="11" ry="6" fill="#8b5a2b"/><circle cx="153" cy="22" r="5" fill="#8b5a2b"/><circle cx="158" cy="23" r="2.4" fill="#ff2d2d"/>
-    <ellipse cx="120" cy="34" rx="11" ry="6" fill="#8b5a2b"/><circle cx="131" cy="26" r="5" fill="#8b5a2b"/><circle cx="135.5" cy="27" r="1.6" fill="#3b2412"/>
-    <!-- Zügel -->
-    <path d="M96 36 Q112 30 120 32 M110 38 Q128 32 142 30" stroke="#f6c453" stroke-width="1.2" fill="none"/>
-    <!-- Weihnachtsmann -->
-    <circle cx="74" cy="18" r="7" fill="#ffd9b8"/><path d="M66 16 Q74 2 84 14 Z" fill="#d7263d"/><circle cx="85" cy="14" r="2.5" fill="#fff"/>
-    <path d="M68 20 Q74 32 80 20 Z" fill="#fff"/><rect x="64" y="24" width="20" height="14" rx="5" fill="#d7263d"/>
-    <!-- Geschenke -->
-    <rect x="44" y="22" width="12" height="12" rx="1.5" fill="#2f8f4e"/><rect x="49" y="22" width="2.5" height="12" fill="#f6c453"/>
-    <!-- Schlitten -->
-    <path d="M40 30 Q40 46 52 47 H90 Q98 47 100 38 Q101 32 96 31 L92 36 H48 Q44 36 43 30 Z" fill="#c8102e"/>
-    <path d="M40 52 H92 Q100 52 102 45" stroke="#f6c453" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <path d="M54 47 V52 M86 47 V52" stroke="#d9a63c" stroke-width="2"/>
-  </svg>
-</div>
+<div class="santa" id="santa" aria-hidden="true"><img src="deko/weihnachtsmann.png" alt="" draggable="false"></div>
 <header>
   <h1><span class="spark">✦</span><span>Weihnachtsbaum-Suche</span><span class="spark">✦</span></h1>
   <div class="count"><b id="found">0</b> / 100 gefunden</div>
@@ -302,6 +288,15 @@
   <div class="hint">Antippen = gefunden · lange drücken = rückgängig</div>
 </header>
 <main id="grid"></main>
+<footer class="landscape" id="landscape">
+  <svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 110 C120 60 220 70 330 100 S560 60 680 85 S880 50 1000 80 V200 H0Z" fill="var(--snow-a)"/>
+    <path d="M0 140 C140 100 260 120 390 130 S620 95 760 120 S920 105 1000 115 V200 H0Z" fill="var(--snow-b)"/>
+    <path d="M0 165 C180 140 330 150 500 160 S800 140 1000 150 V200 H0Z" fill="var(--snow-c)"/>
+    <path d="M60 172 C160 162 260 166 340 172 M560 168 C650 160 760 162 860 170" stroke="var(--snow-shade)" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </svg>
+  <div class="ground"></div>
+</footer>
 <div class="toast" id="toast"></div>
 <div class="celebrate" id="celebrate">
   <div class="card">
@@ -782,70 +777,6 @@ if (firebaseConfig.apiKey) {
   });
   schedule(true);
 
-  // ---------- Schneeball: Tippen ins Leere ----------
-  const splatSVG = `<svg viewBox="0 0 90 90"><path fill="#f8fbff" d="M45 18c6 0 8-8 13-6s1 10 6 13 12-3 13 3-8 7-6 12 10 6 7 11-10 0-12 5 4 12-2 14-8-6-13-5-6 11-12 9-2-10-7-12-12 4-14-2 7-8 5-13-11-3-10-9 10-3 11-8-6-11-1-14 10 4 13 0z"/><circle cx="16" cy="20" r="4" fill="#f8fbff"/><circle cx="78" cy="70" r="3.5" fill="#f8fbff"/><circle cx="72" cy="12" r="2.5" fill="#f8fbff"/><circle cx="14" cy="72" r="3" fill="#f8fbff"/><path fill="#dbe6f0" d="M38 40c4-4 12-3 14 2s-3 10-9 9-8-7-5-11z" opacity=".7"/></svg>`;
-  document.addEventListener('pointerdown', e => {
-    if (e.target.closest('.tree, button, input, label, .settings, .panel, .santa, .celebrate, .track')) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    const x = e.clientX, y = e.clientY;
-    const sx = innerWidth / 2 + (Math.random() * 80 - 40), sy = innerHeight + 30;
-    const ball = document.createElement('div'); ball.className = 'snowball';
-    document.body.appendChild(ball);
-    const anim = ball.animate([
-      { transform: `translate(${sx}px, ${sy}px) scale(2.4)` },
-      { transform: `translate(${(sx + x) / 2}px, ${Math.min(sy, y) - 80}px) scale(1.4)`, offset: .5 },
-      { transform: `translate(${x}px, ${y}px) scale(1)` }
-    ], { duration: 380, easing: 'ease-out' });
-    ball.style.left = ball.style.top = '0px';
-    anim.onfinish = () => {
-      ball.remove();
-      const sp = document.createElement('div'); sp.className = 'splat'; sp.innerHTML = splatSVG;
-      sp.style.left = x + 'px'; sp.style.top = y + 'px'; sp.style.rotate = Math.random() * 360 + 'deg';
-      document.body.appendChild(sp); setTimeout(() => sp.remove(), 1900);
-      noise(.18, { freq: 600, vol: .5 });
-      if (navigator.vibrate) navigator.vibrate(15);
-    };
-    noise(.3, { freq: 2500, type: 'bandpass', q: .7, vol: .06 });
-  });
-
-  // ---------- Schütteln: Schneesturm ----------
-  let lastStorm = 0, motionAsked = false;
-  function storm() {
-    if (Date.now() - lastStorm < 4000) return;
-    lastStorm = Date.now();
-    const box = document.createElement('div'); box.className = 'storm';
-    const wind = Math.random() < .5 ? -1 : 1;
-    for (let i = 0; i < 160; i++) {
-      const f = document.createElement('i'), size = 2 + Math.random() * 6;
-      f.style.width = f.style.height = size + 'px';
-      f.style.left = (Math.random() * 140 - 20) + 'vw';
-      f.style.opacity = .5 + Math.random() * .5;
-      f.style.setProperty('--dx', wind * (100 + Math.random() * 300) + 'px');
-      f.style.animationDuration = 1.2 + Math.random() * 1.8 + 's';
-      f.style.animationDelay = Math.random() * 1.8 + 's';
-      box.appendChild(f);
-    }
-    document.body.appendChild(box); setTimeout(() => box.remove(), 5000);
-    const w = noise(3.5, { freq: 400, type: 'bandpass', q: .6, vol: .12 });
-    if (w) { w.f.frequency.setValueAtTime(300, w.t); w.f.frequency.linearRampToValueAtTime(1200, w.t + 1.5); w.f.frequency.linearRampToValueAtTime(400, w.t + 3.5); }
-    if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
-  }
-  let last = null;
-  addEventListener('devicemotion', e => {
-    const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
-    if (last) {
-      const d = Math.abs(a.x - last.x) + Math.abs(a.y - last.y) + Math.abs(a.z - last.z);
-      if (d > 30) storm();
-    }
-    last = { x: a.x, y: a.y, z: a.z };
-  });
-  // iPhone fragt beim ersten Antippen einmal nach Erlaubnis für Bewegungssensoren
-  addEventListener('click', () => {
-    if (motionAsked || typeof DeviceMotionEvent === 'undefined' || !DeviceMotionEvent.requestPermission) return;
-    motionAsked = true;
-    DeviceMotionEvent.requestPermission().catch(() => {});
-  });
-  window.schneesturm = storm;   // zum Ausprobieren am Computer: schneesturm() in der Konsole
 })();
 </script>
 </body>
