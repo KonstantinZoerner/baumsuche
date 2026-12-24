@@ -150,7 +150,7 @@
     box-shadow: 0 20px 60px rgba(0,0,0,.5); font-family: var(--serif); color: var(--cream);
   }
   .panel h2 { margin: 0 0 4px; font-weight: 500; font-size: 1.9rem; text-align: center; }
-  .panel h3 { margin: 22px 0 4px; font-weight: 600; font-size: 1.3rem; }
+  .panel h3 { margin: 22px 0 10px; font-weight: 600; font-size: 1.3rem; }
   .panel p { margin: 0 0 10px; opacity: .7; font-style: italic; }
   .panel .close {
     position: absolute; top: 10px; right: 12px; border: 0; background: none; color: var(--cream);
@@ -230,14 +230,12 @@
     <h2>Einstellungen</h2>
 
     <h3>Dein Baum</h3>
-    <p>So sehen die Bäume aus, die du findest.</p>
     <div class="picker" id="picker"></div>
 
     <h3>Schnee</h3>
     <label class="switch"><input type="checkbox" id="snowToggle" checked> Schneefall anzeigen</label>
 
     <h3>Alles zurücksetzen</h3>
-    <p>Macht alle 100 Bäume wieder grau und verteilt die Spielerbäume neu.</p>
     <div class="danger" id="danger">
       <label for="answer">Wie viele Nepomuks gibt es?</label>
       <input id="answer" type="text" inputmode="numeric" autocomplete="off" placeholder="Antwort">
