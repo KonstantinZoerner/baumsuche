@@ -338,7 +338,6 @@ function attachPress(el, n) {
   el.addEventListener('click', () => {
     if (longDone) return;
     if (!found.has(n)) mark(n);
-    else toast(`Baum ${n} ist schon gefunden 🎄`);
   });
 }
 
@@ -347,7 +346,6 @@ function mark(n) {
   render();
   chime(found.size === TOTAL);
   if (navigator.vibrate) navigator.vibrate(30);
-  toast(`Baum ${n} gefunden! 🎉`);
   store.set(n, me);
   if (found.size === TOTAL) celebrate();
 }
@@ -356,7 +354,6 @@ function unmark(n) {
   render();
   plop();
   if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
-  toast(`Baum ${n} wieder versteckt`);
   store.set(n, false);
 }
 
@@ -470,7 +467,6 @@ function renderPicker() {
       players[me] = d;
       store.setDesign(d);
       render(); renderPicker(); chime(false);
-      toast('Dein neuer Baum 🎄');
     };
     picker.appendChild(b);
   }
@@ -494,7 +490,7 @@ document.getElementById('resetBtn').onclick = async () => {
   try {
     await store.resetAll();
     answer.value = ''; resetMsg.style.color = 'var(--cream)'; resetMsg.textContent = 'Alles zurückgesetzt.';
-    plop(); toast('Neues Spiel! 🎄');
+    plop();
     setTimeout(() => { resetMsg.textContent = ''; closeSettings(); }, 1200);
   } catch (err) {
     console.error(err); resetMsg.style.color = ''; resetMsg.textContent = 'Zurücksetzen fehlgeschlagen.';
