@@ -178,6 +178,20 @@
     background: #a3162b; color: #fff; font: inherit; font-size: 1.15rem; font-weight: 600;
   }
   .danger .msg { min-height: 1.3em; margin-top: 6px; font-style: italic; color: #fca5a5; }
+  .danger .actions { display: flex; gap: 10px; }
+  .danger .actions button { flex: 1; margin-top: 4px; }
+  .danger .actions .cancel { background: rgba(255,255,255,.1); color: var(--cream); font-weight: 500; }
+  .open-reset {
+    display: block; margin: 28px auto 0; padding: 8px 16px; border: 1px solid rgba(252,165,165,.35); border-radius: 10px;
+    background: none; color: #fca5a5; font: inherit; font-size: 1rem; opacity: .75; cursor: pointer;
+  }
+  .confirm {
+    position: fixed; inset: 0; z-index: 35; display: none; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.55); padding: 20px 14px;
+  }
+  .confirm.show { display: flex; }
+  .confirm .panel { max-width: 400px; }
+  .confirm .warn { text-align: center; margin-bottom: 16px; }
   .danger.wrong input { animation: shake .4s linear; border-color: #f87171; }
   body.no-snow .snow { display: none; }
 
@@ -297,12 +311,21 @@
     <div class="themes" id="themes"></div>
     <label class="switch"><input type="checkbox" id="snowToggle" checked> Schneefall anzeigen</label>
 
-    <h3>Alles zurücksetzen</h3>
+    <button class="open-reset" id="openReset">Alles zurücksetzen …</button>
+  </div>
+</div>
+<div class="confirm" id="confirm">
+  <div class="panel" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle">Alles zurücksetzen?</h2>
+    <p class="warn">Alle 100 Bäume werden wieder grau und die Spielerbäume neu verteilt.</p>
     <div class="danger" id="danger">
       <label for="answer">Wie viele Nepomuks gibt es?</label>
       <input id="answer" type="text" inputmode="numeric" autocomplete="off" placeholder="Antwort">
-      <button id="resetBtn">Alles zurücksetzen</button>
       <div class="msg" id="resetMsg"></div>
+      <div class="actions">
+        <button class="cancel" id="cancelReset">Abbrechen</button>
+        <button id="resetBtn">Zurücksetzen</button>
+      </div>
     </div>
   </div>
 </div>
@@ -531,19 +554,30 @@ function renderPicker() {
     picker.appendChild(b);
   }
 }
-document.getElementById('gear').onclick = () => {
-  // Zurücksetzen-Feld bei jedem Öffnen wieder neutral
-  answer.value = ''; resetMsg.textContent = ''; danger.classList.remove('wrong');
-  renderPicker(); settings.classList.add('show');
-};
+document.getElementById('gear').onclick = () => { renderPicker(); settings.classList.add('show'); };
 const closeSettings = () => settings.classList.remove('show');
 document.getElementById('closeSettings').onclick = closeSettings;
 settings.addEventListener('click', e => { if (e.target === settings) closeSettings(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSettings(); });
+
+// Zurücksetzen-Dialog (bei jedem Öffnen wieder neutral)
+const confirmEl = document.getElementById('confirm');
+const openReset = () => {
+  answer.value = ''; resetMsg.textContent = ''; danger.classList.remove('wrong');
+  confirmEl.classList.add('show'); setTimeout(() => answer.focus(), 50);
+};
+const closeReset = () => confirmEl.classList.remove('show');
+document.getElementById('openReset').onclick = openReset;
+document.getElementById('cancelReset').onclick = closeReset;
+confirmEl.addEventListener('click', e => { if (e.target === confirmEl) closeReset(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (confirmEl.classList.contains('show')) closeReset(); else closeSettings();
+});
 
 const answer = document.getElementById('answer');
 const danger = document.getElementById('danger');
 const resetMsg = document.getElementById('resetMsg');
+answer.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('resetBtn').click(); });
 document.getElementById('resetBtn').onclick = async () => {
   const a = answer.value.trim().toLowerCase();
   if (!['5', 'fünf', 'fuenf'].includes(a)) {
@@ -555,7 +589,7 @@ document.getElementById('resetBtn').onclick = async () => {
     await store.resetAll();
     answer.value = ''; resetMsg.style.color = 'var(--cream)'; resetMsg.textContent = 'Alles zurückgesetzt.';
     plop();
-    setTimeout(() => { resetMsg.textContent = ''; closeSettings(); }, 1200);
+    setTimeout(() => { closeReset(); closeSettings(); }, 1200);
   } catch (err) {
     console.error(err); resetMsg.style.color = ''; resetMsg.textContent = 'Zurücksetzen fehlgeschlagen.';
   }
