@@ -8,11 +8,15 @@
 <meta name="theme-color" content="#0f2a1d">
 <title>🎄 Weihnachtsbaum-Suche</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg1: #0f2a1d; --bg2: #1d4630;
     --gold: #f6c453; --red: #d7263d; --text: #fdf6e3;
     --grey: #6b7280; --grey-dark: #4b5563;
+    --cream: #f3e9d2; --serif: "EB Garamond", Garamond, Georgia, serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; min-height: 100%; }
@@ -24,22 +28,52 @@
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     overflow-x: hidden;
   }
-  header { text-align: center; padding: 18px 0 8px; position: relative; z-index: 2; }
-  h1 { margin: 0; font-size: clamp(1.5rem, 5vw, 2.3rem); letter-spacing: .5px; }
-  h1 span { color: var(--gold); }
-  .count { font-size: 1.15rem; margin: 10px 0 8px; font-variant-numeric: tabular-nums; }
-  .count b { color: var(--gold); font-size: 1.5rem; }
-  .bar {
-    height: 14px; max-width: 520px; margin: 0 auto; border-radius: 99px;
-    background: rgba(255,255,255,.12); overflow: hidden;
+  header { text-align: center; padding: 22px 0 8px; position: relative; z-index: 2; font-family: var(--serif); color: var(--cream); }
+  h1 {
+    margin: 0; font-weight: 500; font-size: clamp(1.9rem, 6.5vw, 3.4rem); letter-spacing: .2px; line-height: 1.1;
+    display: flex; align-items: center; justify-content: center; gap: .6em;
   }
-  .bar > div {
-    height: 100%; width: 0; border-radius: 99px;
-    background: linear-gradient(90deg, var(--red), var(--gold));
-    transition: width .6s cubic-bezier(.2,.9,.3,1.2);
+  h1 .spark { color: var(--gold); font-size: .55em; }
+  @media (max-width: 480px) { h1 { gap: .3em; font-size: 8.2vw; } h1 .spark { font-size: .45em; } }
+  .count { font-size: clamp(1.25rem, 3.6vw, 1.7rem); font-weight: 500; margin: 6px 0 0; font-variant-numeric: lining-nums tabular-nums; }
+  .count b { color: var(--gold); font-weight: 600; font-size: 1.45em; }
+
+  /* Fortschritt: Schneespur mit Schlitten */
+  .track {
+    --p: 0%;
+    position: relative; height: 12px; max-width: 520px; margin: 26px auto 0;
+    border-radius: 99px; background: rgba(255,255,255,.07);
   }
-  .status { font-size: .8rem; opacity: .65; margin-top: 8px; min-height: 1em; }
-  .hint { font-size: .8rem; opacity: .55; margin-top: 2px; }
+  .snowfill {
+    position: absolute; left: 0; top: 0; bottom: 0; width: var(--p); border-radius: 99px;
+    background: linear-gradient(#fffdf6, #e8dcc0);
+    box-shadow: inset 0 -2px 0 rgba(190,170,130,.45), inset 0 2px 1px #fff, 0 0 10px rgba(255,248,230,.3);
+    transition: width .9s cubic-bezier(.3,.9,.3,1);
+  }
+  .sleigh {
+    position: absolute; bottom: -2px; left: var(--p); width: 62px; height: 40px;
+    transform: translateX(-14px);
+    transition: left .9s cubic-bezier(.3,.9,.3,1);
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.35));
+  }
+  .sleigh svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .sleigh.ride svg { animation: ride .9s ease-out; }
+  @keyframes ride { 0%{transform:rotate(0)} 30%{transform:rotate(-6deg) translateY(-3px)} 70%{transform:rotate(2deg)} 100%{transform:rotate(0)} }
+  .puff { position: absolute; right: 100%; bottom: 6px; width: 34px; height: 22px; pointer-events: none; }
+  .puff i {
+    position: absolute; border-radius: 50%; background: #fffaf0;
+    animation: puff 1.6s ease-out infinite;
+  }
+  .puff i:nth-child(1){ width:4px;height:4px; right:2px;  bottom:2px;  animation-delay:0s }
+  .puff i:nth-child(2){ width:3px;height:3px; right:10px; bottom:8px;  animation-delay:.3s }
+  .puff i:nth-child(3){ width:2px;height:2px; right:18px; bottom:4px;  animation-delay:.6s }
+  .puff i:nth-child(4){ width:3px;height:3px; right:6px;  bottom:13px; animation-delay:.9s }
+  .puff i:nth-child(5){ width:2px;height:2px; right:24px; bottom:11px; animation-delay:1.2s }
+  @keyframes puff { 0%{opacity:0;transform:translate(6px,2px)} 30%{opacity:.9} 100%{opacity:0;transform:translate(-8px,-6px)} }
+
+  .status { font-style: italic; font-size: 1.05rem; opacity: .85; margin-top: 14px; min-height: 0; }
+  .status:empty { display: none; }
+  .hint { font-style: italic; font-size: 1.02rem; opacity: .55; margin-top: 12px; }
 
   main {
     display: grid; gap: 8px; max-width: 900px; margin: 14px auto 0;
@@ -57,6 +91,7 @@
   .tree .grey, .tree .art { object-fit: contain; }
   .tree .art { opacity: 0; }
   .tree .num {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-weight: 800; font-size: 21px; fill: #e5e7eb; paint-order: stroke;
     stroke: rgba(0,0,0,.55); stroke-width: 4px;
   }
@@ -101,10 +136,29 @@
 <body>
 <div class="snow" id="snow"></div>
 <header>
-  <h1>🎄 Weihnachtsbaum-<span>Suche</span></h1>
+  <h1><span class="spark">✦</span><span>Weihnachtsbaum-Suche</span><span class="spark">✦</span></h1>
   <div class="count"><b id="found">0</b> / 100 gefunden</div>
-  <div class="bar"><div id="bar"></div></div>
-  <div class="status" id="status">Verbinde …</div>
+  <div class="track" id="track">
+    <div class="snowfill"></div>
+    <div class="sleigh" id="sleigh">
+      <div class="puff"><i></i><i></i><i></i><i></i><i></i></div>
+      <svg viewBox="0 0 62 40" aria-hidden="true">
+        <!-- Geschenke -->
+        <rect x="11" y="5" width="15" height="13" rx="1.5" fill="#2f8f4e"/><rect x="17" y="5" width="3" height="13" fill="#d7263d"/>
+        <path d="M18.5 5 q-5 -5 -6 -1 q1 2 6 1 q5 1 6 -1 q-1 -4 -6 1z" fill="#d7263d"/>
+        <rect x="25" y="9" width="11" height="9" rx="1.5" fill="#d7263d"/><rect x="29" y="9" width="2.5" height="9" fill="#f6c453"/>
+        <rect x="6" y="10" width="7" height="8" rx="1" fill="#f6c453"/><rect x="8.7" y="10" width="1.8" height="8" fill="#2f8f4e"/>
+        <!-- Schlitten -->
+        <path d="M3 15 Q2 30 12 31 H44 Q52 31 54 22 Q56 14 50 12 Q46 11 46 16 Q47 20 43 20 H14 Q10 20 9 15 Z" fill="#c8102e"/>
+        <path d="M4 16 Q5 27 13 28 H44" fill="none" stroke="#8e0b20" stroke-width="2" opacity=".5"/>
+        <path d="M3 15 Q6 13 9 15 M46 16 Q47 11 51 12.5" fill="none" stroke="#f6c453" stroke-width="1.6" stroke-linecap="round"/>
+        <!-- Kufen -->
+        <path d="M14 31 V36 M42 31 V36" stroke="#d9a63c" stroke-width="2.2"/>
+        <path d="M4 36.5 H50 Q58 36.5 59 30" fill="none" stroke="#f6c453" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+  <div class="status" id="status"></div>
   <div class="hint">Antippen = gefunden · lange drücken = rückgängig</div>
 </header>
 <main id="grid"></main>
@@ -181,7 +235,12 @@ function render(changed) {
     }
   }
   document.getElementById('found').textContent = found.size;
-  document.getElementById('bar').style.width = (found.size / TOTAL * 100) + '%';
+  const track = document.getElementById('track');
+  const pct = found.size / TOTAL * 100 + '%';
+  if (track.style.getPropertyValue('--p') !== pct) {
+    track.style.setProperty('--p', pct);
+    if (!firstLoad) { const sl = document.getElementById('sleigh'); sl.classList.remove('ride'); void sl.offsetWidth; sl.classList.add('ride'); }
+  }
 }
 
 // ---------- Antippen / lange drücken ----------
@@ -335,12 +394,12 @@ if (firebaseConfig.apiKey) {
       render();
     });
     onValue(ref(db, 'trees'), snap => applyRemote(snap.val()),
-            err => { console.error(err); statusEl.textContent = '⚠️ Keine Verbindung zur Datenbank'; });
+            err => { console.error(err); statusEl.textContent = 'Keine Verbindung zur Datenbank'; });
     onValue(ref(db, '.info/connected'), s =>
-      statusEl.textContent = s.val() ? '🟢 Live – alle sehen denselben Stand' : '🟡 Offline – wird synchronisiert, sobald wieder Netz da ist');
+      statusEl.textContent = s.val() ? '' : 'Offline – wird synchronisiert, sobald wieder Netz da ist');
   } catch (err) {
     console.error(err);
-    statusEl.textContent = '⚠️ Firebase konnte nicht geladen werden';
+    statusEl.textContent = 'Firebase konnte nicht geladen werden';
   }
 } else {
   const KEY = 'baumsuche';
@@ -349,7 +408,7 @@ if (firebaseConfig.apiKey) {
   const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
   saved.forEach(e => Array.isArray(e) ? found.set(e[0], e[1]) : found.set(e, true));
   render(); firstLoad = false;
-  statusEl.textContent = '🧪 Testmodus – nur auf diesem Gerät gespeichert (Firebase noch nicht eingerichtet)';
+  statusEl.textContent = 'Testmodus – nur auf diesem Gerät gespeichert';
 }
 </script>
 </body>
