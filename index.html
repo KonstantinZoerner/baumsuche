@@ -144,7 +144,7 @@ let me = localStorage.getItem(ME_KEY);
 if (!me) { me = 's' + Math.random().toString(36).slice(2, 12); localStorage.setItem(ME_KEY, me); }
 
 const designOf = finder => (finder === true ? 0 : players[finder] ?? 0);
-const artSrc = d => `baeume/baum-${String(d).padStart(2, '0')}.svg`;
+const artSrc = d => `baeume-neu/baum-${String(d).padStart(2, '0')}.png`;
 
 // ---------- UI aufbauen ----------
 const grid = document.getElementById('grid');
