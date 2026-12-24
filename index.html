@@ -134,7 +134,10 @@ const firebaseConfig = {
 const TOTAL = 100;
 const found = new Map();      // Baumnummer -> Spieler-ID (oder true = alter Fund, Finder unbekannt)
 const players = {};           // Spieler-ID -> Baumdesign 1–20
-const DESIGNS = 20;
+// Baumdesigns = Dateinummern in baeume-neu/ (Lücken = aussortierte Bäume)
+const REMOVED = [3, 15, 19, 25, 35, 40];
+const DESIGNS = Array.from({ length: 40 }, (_, i) => i + 1).filter(d => !REMOVED.includes(d));
+const FAVORITES = [5, 20, 10, 2, 16, 34];   // werden zuerst vergeben, in dieser Reihenfolge
 let firstLoad = true;
 
 // Jedes Gerät ist ein Spieler. Seine ID bleibt im Browser gespeichert.
@@ -142,7 +145,7 @@ const ME_KEY = 'baumsuche-spieler';
 let me = localStorage.getItem(ME_KEY);
 if (!me) { me = 's' + Math.random().toString(36).slice(2, 12); localStorage.setItem(ME_KEY, me); }
 
-const designOf = finder => (finder === true ? 0 : players[finder] ?? 0);
+const designOf = finder => (DESIGNS.includes(players[finder]) ? players[finder] : 0);
 const artSrc = d => `baeume-neu/baum-${String(d).padStart(2, '0')}.png`;
 
 // ---------- UI aufbauen ----------
@@ -323,9 +326,10 @@ if (firebaseConfig.apiKey) {
       if (!players[me] && !assigned) {
         assigned = true;
         const used = new Set(Object.values(players));
-        let free = Array.from({ length: DESIGNS }, (_, i) => i + 1).filter(d => !used.has(d));
-        if (!free.length) free = Array.from({ length: DESIGNS }, (_, i) => i + 1);
-        players[me] = free[Math.floor(Math.random() * free.length)];
+        const fav = FAVORITES.find(d => !used.has(d));
+        let free = DESIGNS.filter(d => !used.has(d));
+        if (!free.length) free = DESIGNS;
+        players[me] = fav ?? free[Math.floor(Math.random() * free.length)];
         set(ref(db, `players/${me}`), players[me]).catch(console.error);
       }
       render();
@@ -340,7 +344,7 @@ if (firebaseConfig.apiKey) {
   }
 } else {
   const KEY = 'baumsuche';
-  players[me] = 1 + Math.floor(Math.random() * DESIGNS);
+  players[me] = FAVORITES[0];
   store = { set: () => localStorage.setItem(KEY, JSON.stringify([...found])) };
   const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
   saved.forEach(e => Array.isArray(e) ? found.set(e[0], e[1]) : found.set(e, true));
