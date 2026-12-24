@@ -20,6 +20,7 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; min-height: 100%; }
+  html { overflow-x: clip; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     color: var(--text);
@@ -228,9 +229,50 @@
   body { padding-bottom: 0 !important; }
   .landscape {
     position: relative; z-index: 2; margin: 40px -12px 0; height: clamp(170px, 26vw, 260px);
-    overflow: hidden; pointer-events: none;
+    overflow-x: clip; overflow-y: visible; pointer-events: none;
   }
   .landscape > svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; display: block; }
+  .deco { position: absolute; bottom: var(--b, 10%); transform: translateX(-50%); pointer-events: auto; cursor: pointer; transform-origin: 50% 100%; }
+  .deco > img { display: block; height: 100%; width: auto; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+  .p2, .p3 { display: none; }
+  @media (min-width: 560px) { .p2 { display: block; } }
+  @media (min-width: 900px) { .p3 { display: block; } }
+  .wobble { animation: wobble .7s ease-in-out; }
+  @keyframes wobble { 0%,100% { transform: translateX(-50%) rotate(0) } 25% { transform: translateX(-50%) rotate(-6deg) } 50% { transform: translateX(-50%) rotate(5deg) } 75% { transform: translateX(-50%) rotate(-2deg) } }
+  .bubble {
+    position: absolute; bottom: 104%; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(60vw, 240px); text-align: center; pointer-events: none;
+    background: #fffdf6; color: #2b2b2b; font-family: var(--serif); font-size: 1.05rem; padding: 5px 12px; border-radius: 14px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.3); animation: bubble 2.8s ease forwards; z-index: 3;
+  }
+  .bubble::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: #fffdf6; }
+  @keyframes bubble { 0% { opacity: 0; transform: translate(-50%, 6px) } 10%, 85% { opacity: 1; transform: translate(-50%, 0) } 100% { opacity: 0 } }
+  /* Hütte: Rauch & Licht */
+  .huette.off > img { filter: brightness(.72) saturate(.75); }
+  .smoke { position: absolute; left: 65%; top: 2%; width: 0; height: 0; }
+  .smoke i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: rgba(235,235,240,.55); animation: smoke 4s ease-out infinite; }
+  .smoke i:nth-child(2) { animation-delay: 1.3s } .smoke i:nth-child(3) { animation-delay: 2.6s }
+  @keyframes smoke { 0% { opacity: 0; transform: translate(0,0) scale(.5) } 15% { opacity: .9 } 100% { opacity: 0; transform: translate(26px,-70px) scale(2.4) } }
+  /* Rotkehlchen auf dem Schild */
+  .robin { position: absolute; left: 14%; bottom: 74%; height: 34%; cursor: pointer; transition: transform 1.2s ease-in, opacity 1.2s; }
+  .robin img { height: 100%; display: block; pointer-events: none; }
+  .robin.away { transform: translate(-260px, -220px) rotate(-20deg); opacity: 0; pointer-events: none; }
+  .robin.back { transition: none; }
+  /* Hase schaut hinter dem Hügel hervor */
+  .hase { --b: 13%; overflow: hidden; }
+  .hase > img { transform: translateY(100%); transition: transform .6s cubic-bezier(.3,1.4,.5,1); }
+  .hase.peek > img { transform: translateY(8%); }
+  .hase.hop > img { animation: hop .9s ease-in forwards; }
+  @keyframes hop { 0% { transform: translateY(8%) } 30% { transform: translateY(-25%) } 100% { transform: translateY(100%) } }
+  /* Pinguin auf dem Schlitten */
+  .penguin { position: absolute; bottom: 4%; left: 0; height: 30%; z-index: 2; display: none; pointer-events: auto; cursor: pointer; }
+  .penguin img { height: 100%; display: block; pointer-events: none; }
+  .penguin.go { display: block; animation: sled var(--dur, 7s) linear forwards; }
+  .penguin.go img { animation: bump .5s ease-in-out infinite; transform-origin: 50% 90%; }
+  .penguin.flip img { animation: flip .8s ease-in-out; }
+  @keyframes sled { from { transform: translateX(-120%) } to { transform: translateX(calc(100vw + 20%)) } }
+  @keyframes bump { 0%,100% { transform: translateY(0) rotate(0) } 50% { transform: translateY(-4%) rotate(-2deg) } }
+  @keyframes flip { 0% { transform: translateY(0) rotate(0) } 50% { transform: translateY(-90%) rotate(-180deg) } 100% { transform: translateY(0) rotate(-360deg) } }
+  .tree-shake { animation: wobble .6s ease-in-out; }
   .landscape .ground {
     position: absolute; left: 0; right: 0; bottom: 0; height: calc(18% + env(safe-area-inset-bottom));
     background: var(--snow-c);
@@ -292,10 +334,27 @@
   <svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0 110 C120 60 220 70 330 100 S560 60 680 85 S880 50 1000 80 V200 H0Z" fill="var(--snow-a)"/>
     <path d="M0 140 C140 100 260 120 390 130 S620 95 760 120 S920 105 1000 115 V200 H0Z" fill="var(--snow-b)"/>
+  </svg>
+  <!-- Deko: left = Position, height = Größe relativ zur Landschaft, --b = Abstand vom Boden.
+       p1 = immer sichtbar, p2 = ab 560 px Breite, p3 = ab 900 px Breite -->
+  <div class="deco p3 fir" style="left:3%;  height:40%; --b:22%"><img src="deko/tanne-klein.png" alt=""></div>
+  <div class="deco p1 fir" style="left:12%; height:64%; --b:9%"><img src="deko/tanne-gross.png" alt=""></div>
+  <div class="deco p2 fir" style="left:19%; height:42%; --b:12%"><img src="deko/tanne-mittel.png" alt=""></div>
+  <div class="deco p1 huette" id="huette" style="left:34%; height:50%; --b:9%"><img src="deko/huette.png" alt=""><div class="smoke"><i></i><i></i><i></i></div></div>
+  <div class="deco p2 schild" style="left:49%; height:34%; --b:8%">
+    <img src="deko/schild.png" alt="">
+    <div class="robin" id="robin"><img src="deko/rotkehlchen.png" alt=""></div>
+  </div>
+  <div class="deco p1 schneemann" id="schneemann" style="left:63%; height:46%; --b:8%"><img src="deko/schneemann.png" alt=""></div>
+  <div class="deco p3 hase" id="hase" style="left:73%; height:30%"><img src="deko/hase.png" alt=""></div>
+  <div class="deco p2 iglu" id="iglu" style="left:82%; height:30%; --b:10%"><img src="deko/iglu.png" alt=""></div>
+  <div class="deco p1 fir" style="left:91%; height:56%; --b:9%"><img src="deko/tanne-mittel.png" alt=""></div>
+  <svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0 165 C180 140 330 150 500 160 S800 140 1000 150 V200 H0Z" fill="var(--snow-c)"/>
     <path d="M60 172 C160 162 260 166 340 172 M560 168 C650 160 760 162 860 170" stroke="var(--snow-shade)" stroke-width="3" fill="none" stroke-linecap="round"/>
   </svg>
   <div class="ground"></div>
+  <div class="penguin" id="penguin"><img src="deko/pinguin.png" alt=""></div>
 </footer>
 <div class="toast" id="toast"></div>
 <div class="celebrate" id="celebrate">
@@ -776,6 +835,78 @@ if (firebaseConfig.apiKey) {
     } catch {}
   });
   schedule(true);
+
+  // ---------- Schneelandschaft ----------
+  const say = (el, text) => {
+    el.querySelector('.bubble')?.remove();
+    const b = document.createElement('div'); b.className = 'bubble'; b.textContent = text;
+    el.appendChild(b); setTimeout(() => b.remove(), 2900);
+  };
+  const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  const tone = (f, d = .25, v = .12, type = 'sine', when = 0) => {
+    try {
+      const a = audio(), t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g).connect(a.destination); o.start(t); o.stop(t + d);
+    } catch {}
+  };
+
+  // Schneemann: wackelt und sagt etwas
+  const SPRUECHE = ['Mir ist gar nicht kalt!', 'Hast du schon alle gefunden?', 'Ich schmelze nicht, versprochen!',
+    'Nepomuk lässt grüßen!', 'Frohe Weihnachten!', 'Wer hat meine Karotte angeknabbert?', 'Ho ho … äh, falscher Text.'];
+  let spruch = Math.floor(Math.random() * SPRUECHE.length);
+  const schneemann = document.getElementById('schneemann');
+  schneemann.addEventListener('click', () => {
+    replay(schneemann, 'wobble');
+    spruch = (spruch + 1) % SPRUECHE.length; say(schneemann, SPRUECHE[spruch]);
+    tone(330, .15, .1, 'triangle'); tone(440, .2, .1, 'triangle', .1);
+  });
+
+  // Tannen: wackeln
+  document.querySelectorAll('.deco.fir').forEach(f => f.addEventListener('click', () => { replay(f, 'tree-shake'); noise(.4, { freq: 3000, type: 'highpass', vol: .05 }); }));
+
+  // Hütte: Licht an/aus
+  const huette = document.getElementById('huette');
+  huette.addEventListener('click', () => { huette.classList.toggle('off'); tone(huette.classList.contains('off') ? 220 : 880, .08, .08, 'square'); });
+
+  // Rotkehlchen: fliegt weg und kommt wieder
+  const robin = document.getElementById('robin');
+  robin.addEventListener('click', e => {
+    e.stopPropagation(); if (robin.classList.contains('away')) return;
+    [2400, 2800, 2600].forEach((f, i) => tone(f, .08, .06, 'sine', i * .09));
+    robin.classList.add('away');
+    setTimeout(() => { robin.classList.add('back'); robin.classList.remove('away'); void robin.offsetWidth; robin.classList.remove('back'); }, 20000);
+  });
+
+  // Hase: schaut ab und zu hervor, hoppelt weg wenn man ihn antippt
+  const hase = document.getElementById('hase');
+  function peek() {
+    if (!document.hidden) { hase.classList.remove('hop'); hase.classList.add('peek'); setTimeout(() => hase.classList.remove('peek'), 3500); }
+    setTimeout(peek, 15000 + Math.random() * 25000);
+  }
+  setTimeout(peek, 6000 + Math.random() * 10000);
+  hase.addEventListener('click', () => {
+    if (!hase.classList.contains('peek')) return;
+    hase.classList.remove('peek'); replay(hase, 'hop'); tone(600, .1, .08); tone(900, .1, .08, 'sine', .12);
+  });
+
+  // Pinguin: fährt immer mal wieder Schlitten. Iglu antippen schickt ihn sofort los.
+  const penguin = document.getElementById('penguin');
+  let sledTimer;
+  function sled() {
+    clearTimeout(sledTimer);
+    if (penguin.classList.contains('go')) return;
+    penguin.style.setProperty('--dur', (5 + Math.random() * 3) + 's');
+    replay(penguin, 'go');
+    noise(1.2, { freq: 1800, type: 'bandpass', q: .8, vol: .05 });
+  }
+  function scheduleSled(first) { sledTimer = setTimeout(() => document.hidden ? scheduleSled() : sled(), first ? 20000 + Math.random() * 20000 : 50000 + Math.random() * 70000); }
+  penguin.addEventListener('animationend', e => { if (e.animationName === 'sled') { penguin.classList.remove('go'); scheduleSled(); } });
+  penguin.addEventListener('click', () => { replay(penguin, 'flip'); [523, 659, 784, 1047].forEach((f, i) => tone(f, .15, .08, 'triangle', i * .07)); });
+  penguin.addEventListener('animationend', e => { if (e.animationName === 'flip') penguin.classList.remove('flip'); });
+  document.getElementById('iglu').addEventListener('click', e => { replay(e.currentTarget, 'wobble'); sled(); });
+  scheduleSled(true);
 
 })();
 </script>
