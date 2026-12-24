@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 115">
+  <title>Kaktus mit Mütze</title>
+  <rect x="40" y="30" width="20" height="74" rx="10" fill="#4d7c0f"/>
+  <path d="M40 64 H28 a6 6 0 0 1 -6 -6 V44 a5 5 0 0 1 10 0 V54 H40Z M60 72 H72 a6 6 0 0 0 6 -6 V50 a5 5 0 0 0 -10 0 V62 H60Z" fill="#4d7c0f"/>
+  <rect x="34" y="100" width="32" height="12" rx="2" fill="#c2410c"/>
+  <path d="M38 32 Q50 8 66 18 L60 32Z" fill="#dc2626"/><rect x="36" y="28" width="26" height="6" rx="3" fill="#fff"/><circle cx="67" cy="17" r="4" fill="#fff"/>
+  <g><circle cx="44" cy="46" r="5" fill="#fde68a" opacity=".35"/><circle cx="44" cy="46" r="2.2" fill="#fde68a"/><circle cx="56" cy="56" r="5" fill="#fde68a" opacity=".35"/><circle cx="56" cy="56" r="2.2" fill="#fde68a"/><circle cx="46" cy="70" r="5" fill="#fde68a" opacity=".35"/><circle cx="46" cy="70" r="2.2" fill="#fde68a"/><circle cx="56" cy="86" r="5" fill="#fde68a" opacity=".35"/><circle cx="56" cy="86" r="2.2" fill="#fde68a"/><circle cx="27" cy="48" r="5" fill="#fde68a" opacity=".35"/><circle cx="27" cy="48" r="2.2" fill="#fde68a"/><circle cx="73" cy="56" r="5" fill="#fde68a" opacity=".35"/><circle cx="73" cy="56" r="2.2" fill="#fde68a"/></g>
+</svg>

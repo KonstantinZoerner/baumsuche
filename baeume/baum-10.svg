@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 115">
+  <title>Zuckerstange</title>
+  <polygon points="50,2 53,10 62,10 55,15 58,23 50,18 42,23 45,15 38,10 47,10" fill="#fde047" transform="translate(0 0) scale(1)"/><defs><clipPath id="c"><polygon points="50,10 88,98 12,98"/></clipPath></defs>
+  <polygon points="50,10 88,98 12,98" fill="#fff"/>
+  <g clip-path="url(#c)" fill="#dc2626"><polygon points="-40,120 -26,120 54,0 40,0"/><polygon points="-12,120 2,120 82,0 68,0"/><polygon points="16,120 30,120 110,0 96,0"/><polygon points="44,120 58,120 138,0 124,0"/><polygon points="72,120 86,120 166,0 152,0"/><polygon points="100,120 114,120 194,0 180,0"/><polygon points="128,120 142,120 222,0 208,0"/></g><rect x="42" y="98" width="16" height="14" rx="2" fill="#7f1d1d"/>
+</svg>

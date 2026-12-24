@@ -4,7 +4,14 @@
       ".read": true,
       "$n": {
         ".write": "$n.matches(/^([1-9]|[1-9][0-9]|100)$/)",
-        ".validate": "newData.isBoolean() && newData.val() === true"
+        ".validate": "(newData.isBoolean() && newData.val() === true) || (newData.isString() && newData.val().matches(/^s[a-z0-9]{4,16}$/))"
+      }
+    },
+    "players": {
+      ".read": true,
+      "$id": {
+        ".write": "!data.exists() && $id.matches(/^s[a-z0-9]{4,16}$/)",
+        ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 20"
       }
     },
     "$other": {

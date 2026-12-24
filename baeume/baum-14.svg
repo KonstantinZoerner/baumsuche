@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 115">
+  <title>Lila Zauber</title>
+  <polygon points="50,2 53,10 62,10 55,15 58,23 50,18 42,23 45,15 38,10 47,10" fill="#fde047" transform="translate(0 0) scale(1)"/>
+  <polygon points="50,14 78,50 22,50" fill="#6b21a8"/>
+  <polygon points="50,28 86,74 14,74" fill="#9333ea"/>
+  <polygon points="50,46 94,98 6,98" fill="#6b21a8"/><rect x="42" y="98" width="16" height="14" rx="2" fill="#4c1d95"/><circle cx="36" cy="46" r="4" fill="#fde047"/>
+  <circle cx="62" cy="40" r="3.5" fill="#f0abfc"/>
+  <circle cx="28" cy="70" r="4" fill="#fde047"/>
+  <circle cx="70" cy="66" r="4" fill="#f0abfc"/>
+  <circle cx="20" cy="94" r="4" fill="#fde047"/>
+  <circle cx="80" cy="92" r="4" fill="#f0abfc"/>
+  <circle cx="56" cy="86" r="3.5" fill="#fde047"/>
+</svg>

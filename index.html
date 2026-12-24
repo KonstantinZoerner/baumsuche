@@ -47,31 +47,26 @@
     position: relative; z-index: 2;
   }
   .tree {
-    position: relative; aspect-ratio: 1 / 1.15; border: 0; padding: 0;
+    position: relative; overflow: visible; aspect-ratio: 1 / 1.15; border: 0; padding: 0;
     background: rgba(255,255,255,.04); border-radius: 12px; cursor: pointer;
     transition: transform .15s, background .3s;
     touch-action: manipulation;
   }
   .tree:active { transform: scale(.93); }
-  .tree svg { width: 100%; height: 100%; display: block; }
-  .tree .leaf { fill: var(--grey); transition: fill .5s; }
-  .tree .leaf2 { fill: var(--grey-dark); transition: fill .5s; }
-  .tree .trunk { fill: #3f3f46; transition: fill .5s; }
-  .tree .orn, .tree .star { opacity: 0; transition: opacity .5s; }
+  .tree > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .tree .grey polygon { fill: var(--grey); } .tree .grey .dark { fill: var(--grey-dark); }
+  .tree .grey rect { fill: #3f3f46; }
+  .tree .art { opacity: 0; object-fit: contain; }
   .tree .num {
     font-weight: 800; font-size: 21px; fill: #e5e7eb; paint-order: stroke;
-    stroke: rgba(0,0,0,.45); stroke-width: 3px; transition: fill .4s;
+    stroke: rgba(0,0,0,.55); stroke-width: 4px;
   }
   .tree.found { background: rgba(246,196,83,.12); }
-  .tree.found .leaf { fill: #22a05a; }
-  .tree.found .leaf2 { fill: #157a42; }
-  .tree.found .trunk { fill: #8b5a2b; }
-  .tree.found .orn, .tree.found .star { opacity: 1; }
+  .tree.found .grey { opacity: 0; }
+  .tree.found .art { opacity: 1; }
   .tree.found .num { fill: #fff; }
   .tree.pop { animation: pop .6s cubic-bezier(.2,1.6,.4,1); }
   @keyframes pop { 0%{transform:scale(.7) rotate(-8deg)} 60%{transform:scale(1.18) rotate(4deg)} 100%{transform:scale(1)} }
-  .tree.found .star { animation: twinkle 2.4s ease-in-out infinite; transform-origin: 50px 12px; }
-  @keyframes twinkle { 0%,100%{transform:scale(1)} 50%{transform:scale(1.25)} }
   .tree.pressing { animation: shake .5s linear; }
   @keyframes shake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-4deg)} 75%{transform:rotate(4deg)} }
 
@@ -138,33 +133,37 @@ const firebaseConfig = {
 };
 
 const TOTAL = 100;
-const found = new Set();
+const found = new Map();      // Baumnummer -> Spieler-ID (oder true = alter Fund, Finder unbekannt)
+const players = {};           // Spieler-ID -> Baumdesign 1–20
+const DESIGNS = 20;
 let firstLoad = true;
+
+// Jedes Gerät ist ein Spieler. Seine ID bleibt im Browser gespeichert.
+const ME_KEY = 'baumsuche-spieler';
+let me = localStorage.getItem(ME_KEY);
+if (!me) { me = 's' + Math.random().toString(36).slice(2, 12); localStorage.setItem(ME_KEY, me); }
+
+const designOf = finder => (finder === true ? 0 : players[finder] ?? 0);
+const artSrc = d => `baeume/baum-${String(d).padStart(2, '0')}.svg`;
 
 // ---------- UI aufbauen ----------
 const grid = document.getElementById('grid');
-const treeSVG = n => `
-<svg viewBox="0 0 100 115" aria-hidden="true">
-  <polygon class="star" points="50,2 53,10 62,10 55,15 58,23 50,18 42,23 45,15 38,10 47,10" fill="#f6c453"/>
-  <polygon class="leaf2" points="50,14 78,50 22,50"/>
-  <polygon class="leaf"  points="50,28 86,74 14,74"/>
-  <polygon class="leaf2" points="50,46 94,98 6,98"/>
-  <rect class="trunk" x="42" y="98" width="16" height="14" rx="2"/>
-  <g class="orn">
-    <circle cx="36" cy="46" r="4" fill="#d7263d"/><circle cx="62" cy="40" r="3.5" fill="#f6c453"/>
-    <circle cx="28" cy="70" r="4" fill="#f6c453"/><circle cx="70" cy="66" r="4" fill="#3b82f6"/>
-    <circle cx="20" cy="94" r="4" fill="#d7263d"/><circle cx="80" cy="92" r="4" fill="#f6c453"/>
-    <circle cx="56" cy="86" r="3.5" fill="#e879f9"/>
-  </g>
-  <text class="num" x="50" y="78" text-anchor="middle">${n}</text>
-</svg>`;
+const treeHTML = n => `
+<svg class="grey" viewBox="0 0 100 115" aria-hidden="true">
+  <polygon class="dark" points="50,14 78,50 22,50"/>
+  <polygon points="50,28 86,74 14,74"/>
+  <polygon class="dark" points="50,46 94,98 6,98"/>
+  <rect x="42" y="98" width="16" height="14" rx="2"/>
+</svg>
+<img class="art" alt="" draggable="false">
+<svg viewBox="0 0 100 115" aria-hidden="true"><text class="num" x="50" y="78" text-anchor="middle">${n}</text></svg>`;
 
 const buttons = [];
 for (let n = 1; n <= TOTAL; n++) {
   const b = document.createElement('button');
   b.className = 'tree';
   b.setAttribute('aria-label', `Baum ${n}`);
-  b.innerHTML = treeSVG(n);
+  b.innerHTML = treeHTML(n);
   attachPress(b, n);
   grid.appendChild(b);
   buttons[n] = b;
@@ -174,6 +173,11 @@ function render(changed) {
   for (let n = 1; n <= TOTAL; n++) {
     const isFound = found.has(n);
     const b = buttons[n];
+    if (isFound) {
+      const src = artSrc(designOf(found.get(n)));
+      const img = b.querySelector('.art');
+      if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    }
     if (b.classList.contains('found') !== isFound) {
       b.classList.toggle('found', isFound);
       if (isFound && !firstLoad) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
@@ -207,12 +211,12 @@ function attachPress(el, n) {
 }
 
 function mark(n) {
-  found.add(n);             // sofort anzeigen, nicht auf Server warten
+  found.set(n, me);         // sofort anzeigen, nicht auf Server warten
   render();
   chime(found.size === TOTAL);
   if (navigator.vibrate) navigator.vibrate(30);
   toast(`Baum ${n} gefunden! 🎉`);
-  store.set(n, true);
+  store.set(n, me);
   if (found.size === TOTAL) celebrate();
 }
 function unmark(n) {
@@ -304,7 +308,7 @@ let store;
 function applyRemote(obj) {
   const before = found.size;
   found.clear();
-  for (const k in (obj || {})) if (obj[k]) found.add(Number(k));
+  for (const k in (obj || {})) if (obj[k]) found.set(Number(k), obj[k]);
   render();
   if (!firstLoad && found.size === TOTAL && before < TOTAL) { chime(true); celebrate(); }
   firstLoad = false;
@@ -316,8 +320,22 @@ if (firebaseConfig.apiKey) {
     const { getDatabase, ref, onValue, set, remove } =
       await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js');
     const db = getDatabase(initializeApp(firebaseConfig));
-    store = { set: (n, v) => (v ? set(ref(db, `trees/${n}`), true) : remove(ref(db, `trees/${n}`)))
+    store = { set: (n, v) => (v ? set(ref(db, `trees/${n}`), v) : remove(ref(db, `trees/${n}`)))
                               .catch(err => { console.error(err); toast('⚠️ Speichern fehlgeschlagen'); }) };
+    // Spieler & ihre Baumdesigns. Neue Spieler bekommen zufällig ein noch freies Design.
+    let assigned = false;
+    onValue(ref(db, 'players'), snap => {
+      Object.assign(players, snap.val() || {});
+      if (!players[me] && !assigned) {
+        assigned = true;
+        const used = new Set(Object.values(players));
+        let free = Array.from({ length: DESIGNS }, (_, i) => i + 1).filter(d => !used.has(d));
+        if (!free.length) free = Array.from({ length: DESIGNS }, (_, i) => i + 1);
+        players[me] = free[Math.floor(Math.random() * free.length)];
+        set(ref(db, `players/${me}`), players[me]).catch(console.error);
+      }
+      render();
+    });
     onValue(ref(db, 'trees'), snap => applyRemote(snap.val()),
             err => { console.error(err); statusEl.textContent = '⚠️ Keine Verbindung zur Datenbank'; });
     onValue(ref(db, '.info/connected'), s =>
@@ -328,8 +346,10 @@ if (firebaseConfig.apiKey) {
   }
 } else {
   const KEY = 'baumsuche';
+  players[me] = 1 + Math.floor(Math.random() * DESIGNS);
   store = { set: () => localStorage.setItem(KEY, JSON.stringify([...found])) };
-  JSON.parse(localStorage.getItem(KEY) || '[]').forEach(n => found.add(n));
+  const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+  saved.forEach(e => Array.isArray(e) ? found.set(e[0], e[1]) : found.set(e, true));
   render(); firstLoad = false;
   statusEl.textContent = '🧪 Testmodus – nur auf diesem Gerät gespeichert (Firebase noch nicht eingerichtet)';
 }

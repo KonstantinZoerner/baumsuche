@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 115">
+  <title>Palme</title>
+  <path d="M52 112 C48 90 46 70 52 44" stroke="#a16207" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <path d="M52 44 C40 26 22 28 10 40 C26 34 40 38 52 44Z M52 44 C64 26 82 28 92 40 C78 34 64 38 52 44Z M52 44 C46 24 52 12 66 6 C58 20 56 32 52 44Z M52 44 C38 36 24 52 22 66 C30 54 40 48 52 44Z M52 44 C66 36 80 52 82 66 C74 54 64 48 52 44Z" fill="#16a34a"/>
+  <circle cx="48" cy="48" r="4" fill="#78350f"/><circle cx="56" cy="49" r="4" fill="#78350f"/>
+  <g><circle cx="24" cy="36" r="5" fill="#f9a8d4" opacity=".35"/><circle cx="24" cy="36" r="2.2" fill="#f9a8d4"/><circle cx="40" cy="32" r="5" fill="#f9a8d4" opacity=".35"/><circle cx="40" cy="32" r="2.2" fill="#f9a8d4"/><circle cx="66" cy="30" r="5" fill="#f9a8d4" opacity=".35"/><circle cx="66" cy="30" r="2.2" fill="#f9a8d4"/><circle cx="82" cy="38" r="5" fill="#f9a8d4" opacity=".35"/><circle cx="82" cy="38" r="2.2" fill="#f9a8d4"/><circle cx="30" cy="56" r="5" fill="#f9a8d4" opacity=".35"/><circle cx="30" cy="56" r="2.2" fill="#f9a8d4"/><circle cx="74" cy="56" r="5" fill="#f9a8d4" opacity=".35"/><circle cx="74" cy="56" r="2.2" fill="#f9a8d4"/><circle cx="52" cy="70" r="5" fill="#f9a8d4" opacity=".35"/><circle cx="52" cy="70" r="2.2" fill="#f9a8d4"/><circle cx="50" cy="90" r="5" fill="#f9a8d4" opacity=".35"/><circle cx="50" cy="90" r="2.2" fill="#f9a8d4"/></g>
+</svg>
