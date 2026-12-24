@@ -1,0 +1,15 @@
+{
+  "rules": {
+    "trees": {
+      ".read": true,
+      "$n": {
+        ".write": "$n.matches(/^([1-9]|[1-9][0-9]|100)$/)",
+        ".validate": "newData.isBoolean() && newData.val() === true"
+      }
+    },
+    "$other": {
+      ".read": false,
+      ".write": false
+    }
+  }
+}
