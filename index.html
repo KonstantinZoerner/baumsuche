@@ -695,7 +695,10 @@ if (firebaseConfig.apiKey) {
       for (const id in players) delete players[id];
       Object.assign(players, val);
       // Doppelt vergeben (z. B. mehrere Geräte gleichzeitig nach einem Reset)? Die kleinere ID behält den Baum.
-      const clash = Object.entries(val).some(([id, d]) => id < me && d === val[me]);
+      // Sind schon alle Designs vergeben, sind Doppelte erlaubt (sonst würde endlos neu gewürfelt).
+      const usedByOthers = new Set(Object.entries(val).filter(([id]) => id !== me).map(([, d]) => d));
+      const anyFree = DESIGNS.some(d => !usedByOthers.has(d));
+      const clash = anyFree && Object.entries(val).some(([id, d]) => id < me && d === val[me]);
       if (!val[me]) { localStorage.removeItem(INTRO_KEY); showIntro(); }
       if (!val[me] || clash) {
         players[me] = pickDesign();
