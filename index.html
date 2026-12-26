@@ -379,7 +379,7 @@ const found = new Map();      // Baumnummer -> Spieler-ID (oder true = alter Fun
 const players = {};           // Spieler-ID -> Baumdesign 1–20
 // Baumdesigns = Dateinummern in baeume-neu/ (Lücken = aussortierte Bäume)
 const REMOVED = [3, 15, 19, 25, 35, 40];
-const DESIGNS = Array.from({ length: 40 }, (_, i) => i + 1).filter(d => !REMOVED.includes(d));
+const DESIGNS = Array.from({ length: 52 }, (_, i) => i + 1).filter(d => !REMOVED.includes(d));
 const FAVORITES = [5, 20, 10, 2, 16, 34];   // werden zuerst vergeben, in dieser Reihenfolge
 let firstLoad = true;
 

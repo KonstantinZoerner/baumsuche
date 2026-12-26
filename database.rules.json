@@ -13,7 +13,7 @@
       ".write": "!newData.exists()",
       "$id": {
         ".write": "$id.matches(/^s[a-z0-9]{4,16}$/)",
-        ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 40"
+        ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 99"
       }
     },
     "$other": {
