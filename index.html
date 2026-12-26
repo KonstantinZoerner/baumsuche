@@ -43,7 +43,7 @@
   /* Fortschritt: Schneespur mit Schlitten */
   .track {
     --p: 0%;
-    position: relative; height: 12px; max-width: 520px; margin: 26px auto 0;
+    position: relative; height: 12px; width: calc(100% - 110px); max-width: 520px; margin: 26px auto 0;
     border-radius: 99px; background: rgba(255,255,255,.07);
   }
   .snowfill {
@@ -289,7 +289,7 @@
 <div class="celebrate" id="celebrate">
   <div class="card">
     <h2>🎉 Alle 100! 🎉</h2>
-    <div>Ihr habt jeden einzelnen Baum gefunden.<br>Frohe Weihnachten! 🎅</div>
+    <div>Ihr habt jeden einzelnen Baum gefunden.<br>Frohe Weihnachten!</div>
     <button id="closeCelebrate">Juhu!</button>
   </div>
 </div>
@@ -489,7 +489,9 @@ for (let i = 0; i < 40; i++) {
 }
 
 // ---------- Feier bei 100/100 ----------
+const WIN_KEY = 'baumsuche-sieg-gesehen';
 function celebrate() {
+  localStorage.setItem(WIN_KEY, '1');
   document.getElementById('celebrate').classList.add('show');
   confetti();
 }
@@ -594,12 +596,19 @@ document.getElementById('resetBtn').onclick = async () => {
   }
 };
 
+// Beim Öffnen: Siegesnachricht zeigen, falls alle gefunden und hier noch nicht gesehen
+function checkWinOnLoad() {
+  if (found.size < TOTAL) localStorage.removeItem(WIN_KEY);
+  else if (!localStorage.getItem(WIN_KEY)) setTimeout(celebrate, 600);
+}
+
 function applyRemote(obj) {
   const before = found.size;
   found.clear();
   for (const k in (obj || {})) if (obj[k]) found.set(Number(k), obj[k]);
   render();
   if (!firstLoad && found.size === TOTAL && before < TOTAL) { chime(true); celebrate(); }
+  if (firstLoad) checkWinOnLoad();
   firstLoad = false;
 }
 
@@ -650,7 +659,7 @@ if (firebaseConfig.apiKey) {
   };
   const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
   saved.forEach(e => Array.isArray(e) ? found.set(e[0], e[1]) : found.set(e, true));
-  render(); firstLoad = false;
+  render(); checkWinOnLoad(); firstLoad = false;
   statusEl.textContent = 'Testmodus – nur auf diesem Gerät gespeichert';
 }
 </script>
