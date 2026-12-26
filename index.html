@@ -191,8 +191,12 @@
   .danger .actions { display: flex; gap: 10px; }
   .danger .actions button { flex: 1; margin-top: 4px; }
   .danger .actions .cancel { background: rgba(255,255,255,.1); color: var(--cream); font-weight: 500; }
+  .open-intro {
+    display: block; margin: 24px auto 0; padding: 8px 16px; border: 1px solid rgba(246,196,83,.45); border-radius: 10px;
+    background: none; color: var(--gold); font: inherit; font-size: 1rem; cursor: pointer;
+  }
   .open-reset {
-    display: block; margin: 28px auto 0; padding: 8px 16px; border: 1px solid rgba(252,165,165,.35); border-radius: 10px;
+    display: block; margin: 14px auto 0; padding: 8px 16px; border: 1px solid rgba(252,165,165,.35); border-radius: 10px;
     background: none; color: #fca5a5; font: inherit; font-size: 1rem; opacity: .75; cursor: pointer;
   }
   .confirm {
@@ -332,6 +336,7 @@
     <div class="themes" id="themes"></div>
     <label class="switch"><input type="checkbox" id="snowToggle" checked> Schneefall anzeigen</label>
 
+    <button class="open-intro" id="openIntro">Anleitung anzeigen</button>
     <button class="open-reset" id="openReset">Alles zurücksetzen …</button>
   </div>
 </div>
@@ -609,6 +614,7 @@ function renderPicker() {
 }
 document.getElementById('gear').onclick = () => { renderPicker(); settings.classList.add('show'); };
 const closeSettings = () => settings.classList.remove('show');
+document.getElementById('openIntro').onclick = () => { closeSettings(); showIntro(); };
 document.getElementById('closeSettings').onclick = closeSettings;
 settings.addEventListener('click', e => { if (e.target === settings) closeSettings(); });
 
