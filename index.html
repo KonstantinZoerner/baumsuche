@@ -132,6 +132,16 @@
     margin-top: 14px; border: 0; border-radius: 99px; padding: 10px 22px;
     background: var(--gold); color: #3b2a00; font-weight: 700; font-size: 1rem;
   }
+  /* Spielanleitung beim ersten Besuch */
+  .celebrate.intro .card { background: linear-gradient(160deg, #0d3b2a, #155c40); font-family: var(--serif); color: var(--cream); }
+  .intro h2 { font-weight: 500; font-size: 2rem; }
+  .intro ol { list-style: none; counter-reset: step; margin: 18px 0 6px; padding: 0; text-align: left; }
+  .intro li { counter-increment: step; display: flex; align-items: center; gap: 14px; margin: 14px 0; font-size: 1.2rem; line-height: 1.3; }
+  .intro li::before {
+    content: counter(step); flex: none; width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--gold); color: #3b2a00; font-weight: 600; font-size: 1.2rem;
+  }
+  .intro button { font-family: system-ui, sans-serif; }
   /* Einstellungen */
   .gear {
     position: fixed; top: calc(10px + env(safe-area-inset-top)); right: 12px; z-index: 5;
@@ -291,6 +301,17 @@
     <h2>🎉 Alle 100! 🎉</h2>
     <div>Ihr habt jeden einzelnen Baum gefunden.<br>Frohe Weihnachten!</div>
     <button id="closeCelebrate">Juhu!</button>
+  </div>
+</div>
+<div class="celebrate intro" id="intro">
+  <div class="card">
+    <h2>So geht’s</h2>
+    <ol>
+      <li>Finde einen Baum</li>
+      <li>Trage die Nummer auf seiner Unterseite hier ein</li>
+      <li>Tue den Baum in die Sammelschüssel</li>
+    </ol>
+    <button id="closeIntro">Los geht’s!</button>
   </div>
 </div>
 <button class="gear" id="gear" aria-label="Einstellungen">
@@ -490,6 +511,17 @@ for (let i = 0; i < 40; i++) {
   snow.appendChild(f);
 }
 
+// ---------- Spielanleitung ----------
+// Einmal pro Gerät; nach einem Zurücksetzen (eigener Spielereintrag fehlt) wieder für alle.
+const INTRO_KEY = 'baumsuche-anleitung-gesehen';
+const intro = document.getElementById('intro');
+function showIntro() { intro.classList.add('show'); }
+document.getElementById('closeIntro').onclick = () => {
+  intro.classList.remove('show');
+  localStorage.setItem(INTRO_KEY, '1');
+};
+if (!localStorage.getItem(INTRO_KEY)) showIntro();
+
 // ---------- Feier bei 100/100 ----------
 const WIN_KEY = 'baumsuche-sieg-gesehen';
 const WIN_DELAY = 5000;   // so lange müssen alle 100 angekreuzt bleiben
@@ -653,6 +685,7 @@ if (firebaseConfig.apiKey) {
       Object.assign(players, val);
       // Doppelt vergeben (z. B. mehrere Geräte gleichzeitig nach einem Reset)? Die kleinere ID behält den Baum.
       const clash = Object.entries(val).some(([id, d]) => id < me && d === val[me]);
+      if (!val[me]) { localStorage.removeItem(INTRO_KEY); showIntro(); }
       if (!val[me] || clash) {
         players[me] = pickDesign();
         set(ref(db, `players/${me}`), players[me]).catch(console.error);
@@ -676,7 +709,7 @@ if (firebaseConfig.apiKey) {
   store = {
     set: save,
     setDesign: d => localStorage.setItem(DKEY, d),
-    resetAll: async () => { found.clear(); save(); localStorage.removeItem(DKEY); players[me] = FAVORITES[0]; render(); }
+    resetAll: async () => { found.clear(); save(); localStorage.removeItem(DKEY); players[me] = FAVORITES[0]; render(); localStorage.removeItem(INTRO_KEY); showIntro(); }
   };
   const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
   saved.forEach(e => Array.isArray(e) ? found.set(e[0], e[1]) : found.set(e, true));
