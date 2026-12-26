@@ -133,15 +133,18 @@
     background: var(--gold); color: #3b2a00; font-weight: 700; font-size: 1rem;
   }
   /* Spielanleitung beim ersten Besuch */
-  .celebrate.intro .card { background: linear-gradient(160deg, #0d3b2a, #155c40); font-family: var(--serif); color: var(--cream); }
-  .intro h2 { font-weight: 500; font-size: 2rem; }
-  .intro ol { list-style: none; counter-reset: step; margin: 18px 0 6px; padding: 0; text-align: left; }
-  .intro li { counter-increment: step; display: flex; align-items: center; gap: 14px; margin: 14px 0; font-size: 1.2rem; line-height: 1.3; }
+  .intro .panel { max-width: 400px; }
+  .intro ol { list-style: none; counter-reset: step; margin: 16px 0 20px; padding: 0; }
+  .intro li { counter-increment: step; display: flex; align-items: center; gap: 14px; margin: 12px 0; font-size: 1.2rem; line-height: 1.3; }
   .intro li::before {
-    content: counter(step); flex: none; width: 36px; height: 36px; border-radius: 50%;
-    display: grid; place-items: center; background: var(--gold); color: #3b2a00; font-weight: 600; font-size: 1.2rem;
+    content: counter(step); flex: none; width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center; border: 2px solid var(--gold); background: rgba(246,196,83,.18);
+    color: var(--gold); font-weight: 600; font-size: 1.15rem;
   }
-  .intro button { font-family: system-ui, sans-serif; }
+  .intro .go {
+    width: 100%; padding: 11px; border: 0; border-radius: 10px; cursor: pointer;
+    background: var(--gold); color: #3b2a00; font: inherit; font-size: 1.15rem; font-weight: 600;
+  }
   /* Einstellungen */
   .gear {
     position: fixed; top: calc(10px + env(safe-area-inset-top)); right: 12px; z-index: 5;
@@ -308,15 +311,15 @@
     <button id="closeCelebrate">Juhu!</button>
   </div>
 </div>
-<div class="celebrate intro" id="intro">
-  <div class="card">
+<div class="confirm intro" id="intro">
+  <div class="panel">
     <h2>So geht’s</h2>
     <ol>
       <li>Finde einen Baum</li>
       <li>Trage die Nummer auf seiner Unterseite hier ein</li>
       <li>Tue den Baum in die Sammelschüssel</li>
     </ol>
-    <button id="closeIntro">Los geht’s!</button>
+    <button class="go" id="closeIntro">Los geht’s!</button>
   </div>
 </div>
 <button class="gear" id="gear" aria-label="Einstellungen">
