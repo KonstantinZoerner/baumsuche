@@ -205,7 +205,8 @@
   }
   .confirm.show { display: flex; }
   .confirm .panel { max-width: 400px; }
-  .confirm h2 { margin-bottom: 16px; }
+  .confirm h2 { margin-bottom: 8px; }
+  .confirm .warn { margin: 0 0 18px; text-align: center; font-style: normal; color: #fca5a5; font-size: 1rem; line-height: 1.35; }
   .danger.wrong input { animation: shake .4s linear; border-color: #f87171; }
   body.no-snow .snow { display: none; }
 
@@ -343,6 +344,7 @@
 <div class="confirm" id="confirm">
   <div class="panel" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
     <h2 id="confirmTitle">Alles zurücksetzen?</h2>
+    <p class="warn">Wenn du dies tust, wird das gesamte Spiel für alle Spieler zurückgesetzt.</p>
     <div class="danger" id="danger">
       <label for="answer">Wie viele Nepomuks gibt es?</label>
       <input id="answer" type="text" inputmode="numeric" autocomplete="off" placeholder="Antwort">
