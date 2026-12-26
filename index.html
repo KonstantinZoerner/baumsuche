@@ -435,6 +435,7 @@ function mark(n) {
 function unmark(n) {
   found.delete(n);
   render();
+  unwin();
   plop();
   if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
   store.set(n, false);
@@ -491,10 +492,28 @@ for (let i = 0; i < 40; i++) {
 
 // ---------- Feier bei 100/100 ----------
 const WIN_KEY = 'baumsuche-sieg-gesehen';
+const WIN_DELAY = 5000;   // so lange müssen alle 100 angekreuzt bleiben
+let winTimer = null;
 function celebrate() {
+  if (found.size !== TOTAL) return;   // nur wenn in diesem Moment wirklich alle gefunden sind
   localStorage.setItem(WIN_KEY, '1');
   document.getElementById('celebrate').classList.add('show');
   confetti();
+}
+// Fremder Fund des 100. Baums: kurz warten und dann erneut prüfen
+function scheduleWin(withChime) {
+  clearTimeout(winTimer);
+  winTimer = setTimeout(() => {
+    if (found.size !== TOTAL) return;
+    if (withChime) chime(true);
+    celebrate();
+  }, WIN_DELAY);
+}
+// Nicht mehr alle 100: Nachricht schließen und „gesehen“ vergessen
+function unwin() {
+  clearTimeout(winTimer);
+  localStorage.removeItem(WIN_KEY);
+  document.getElementById('celebrate').classList.remove('show');
 }
 document.getElementById('closeCelebrate').onclick = () =>
   document.getElementById('celebrate').classList.remove('show');
@@ -600,7 +619,7 @@ document.getElementById('resetBtn').onclick = async () => {
 // Beim Öffnen: Siegesnachricht zeigen, falls alle gefunden und hier noch nicht gesehen
 function checkWinOnLoad() {
   if (found.size < TOTAL) localStorage.removeItem(WIN_KEY);
-  else if (!localStorage.getItem(WIN_KEY)) setTimeout(celebrate, 600);
+  else if (!localStorage.getItem(WIN_KEY)) scheduleWin(false);
 }
 
 function applyRemote(obj) {
@@ -608,7 +627,8 @@ function applyRemote(obj) {
   found.clear();
   for (const k in (obj || {})) if (obj[k]) found.set(Number(k), obj[k]);
   render();
-  if (!firstLoad && found.size === TOTAL && before < TOTAL) { chime(true); celebrate(); }
+  if (!firstLoad && found.size === TOTAL && before < TOTAL) scheduleWin(true);
+  if (!firstLoad && found.size < TOTAL && before === TOTAL) unwin();
   if (firstLoad) checkWinOnLoad();
   firstLoad = false;
 }
