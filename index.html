@@ -42,8 +42,8 @@
 
   /* Fortschritt: Schneespur mit Schlitten */
   .track {
-    --p: 0%;
-    position: relative; height: 12px; width: calc(100% - 110px); max-width: 520px; margin: 26px auto 0;
+    --p: 0%; --f: 0;
+    position: relative; height: 12px; max-width: 520px; margin: 26px auto 0;
     border-radius: 99px; background: rgba(255,255,255,.07);
   }
   .snowfill {
@@ -53,7 +53,7 @@
     transition: width .9s cubic-bezier(.3,.9,.3,1);
   }
   .sleigh {
-    position: absolute; bottom: -2px; left: var(--p); width: 62px; height: 40px;
+    position: absolute; bottom: -2px; left: calc((100% - 48px) * var(--f)); width: 62px; height: 40px;
     transform: translateX(-14px);
     transition: left .9s cubic-bezier(.3,.9,.3,1);
     filter: drop-shadow(0 2px 2px rgba(0,0,0,.35));
@@ -397,6 +397,7 @@ function render(changed) {
   const pct = found.size / TOTAL * 100 + '%';
   if (track.style.getPropertyValue('--p') !== pct) {
     track.style.setProperty('--p', pct);
+    track.style.setProperty('--f', found.size / TOTAL);
     if (!firstLoad) { const sl = document.getElementById('sleigh'); sl.classList.remove('ride'); void sl.offsetWidth; sl.classList.add('ride'); }
   }
 }
